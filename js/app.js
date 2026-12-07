@@ -10,14 +10,18 @@ import {
 } from "./storage/indexeddb.js";
 import { formatAmount, getInventoryOverview, isoToJalaliInput, todayISO } from "./services/inventory.js";
 import { normalizePersian } from "./utils/persianText.js";
-import { showFlash } from "./components/flash.js";
 
 const $ = (selector) => document.querySelector(selector);
 const fa = (value) => String(value ?? "").replace(/\d/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]);
 const JALALI_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
 
 function toast(message, type = "success") {
-  showFlash(message, type === "error" ? "error" : "success", type === "error" ? 12000 : 6000);
+  const region = $("#toast-region");
+  const item = document.createElement("div");
+  item.className = `toast ${type}`;
+  item.textContent = message;
+  region.append(item);
+  window.setTimeout(() => item.remove(), 3600);
 }
 
 function jalaliMonthKey(value) {
@@ -86,7 +90,6 @@ async function refresh() {
 
   renderLowStock(lowItems, balances);
   renderMonthlyChart(realTx);
-  renderCategoryDonut(products);
   renderSummary(todayTx, monthTx, realTx.length);
   setText("#dashboard-updated", `آخرین به‌روزرسانی: ${isoToJalaliInput(todayISO())}`);
 }
@@ -110,50 +113,6 @@ function renderLowStock(lowItems, balances) {
     row.innerHTML = `<strong>${product.name}</strong><span>موجودی: ${formatAmount(balance)} ${product.unit}</span>`;
     list.append(row);
   });
-}
-
-function renderCategoryDonut(products) {
-  const host = $("#category-breakdown");
-  if (!host) return;
-  const counts = new Map();
-  products.forEach((product) => {
-    const category = String(product.category || "سایر").trim() || "سایر";
-    counts.set(category, (counts.get(category) || 0) + 1);
-  });
-  const entries = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-  const total = entries.reduce((sum, item) => sum + item[1], 0);
-  if (!total) { host.textContent = "هنوز کارتی برای نمایش وجود ندارد."; return; }
-  const colors = ["#167b72", "#3b82a0", "#7c6bb1", "#d18b42", "#4d9b70", "#c66b78", "#7b8b99", "#9b8a52"];
-  let cursor = 0;
-  const stops = entries.map(([name, count], index) => {
-    const start = cursor;
-    cursor += (count / total) * 100;
-    return colors[index % colors.length] + " " + start.toFixed(2) + "% " + cursor.toFixed(2) + "%";
-  });
-  host.replaceChildren();
-  const layout = document.createElement("div");
-  layout.className = "category-chart";
-  const donut = document.createElement("div");
-  donut.className = "category-donut";
-  donut.style.background = "conic-gradient(" + stops.join(",") + ")";
-  const center = document.createElement("span");
-  center.innerHTML = "<b>" + fa(total) + "</b><small>کارت فعال</small>";
-  donut.append(center);
-  const legend = document.createElement("div");
-  legend.className = "category-legend";
-  entries.forEach(([name, count], index) => {
-    const row = document.createElement("div");
-    const swatch = document.createElement("i");
-    swatch.style.background = colors[index % colors.length];
-    const label = document.createElement("span");
-    label.textContent = name;
-    const value = document.createElement("b");
-    value.textContent = fa(count) + " · " + fa(Math.round(count / total * 100)) + "٪";
-    row.append(swatch, label, value);
-    legend.append(row);
-  });
-  layout.append(donut, legend);
-  host.append(layout);
 }
 
 function renderMonthlyChart(realTx) {

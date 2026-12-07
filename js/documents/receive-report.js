@@ -41,22 +41,17 @@ document.querySelector("#post-to-cards").onclick = async () => {
   } catch { products = []; }
   const matched = [];
   const unmatched = [];
-  const { resolveAlias, loadAliasMap } = await import("../data/catalog-aliases.js");
-  const aliasMap = loadAliasMap();
   state.items.forEach((item) => {
     const desc = String(item.description || "").trim();
     const amount = parseAmount(item.measure);
     if (!desc || amount == null) return;
-    // اتصال فقط با نام دقیق یا نگاشت تأییدشدهٔ مرکزی؛ تطبیق زیررشته‌ای حذف شد چون
-    // می‌توانست دریافت را به کارت اشتباه پست کند (مثلاً «روغن» به نخستین کارت روغن).
-    const aliasId = resolveAlias(desc, aliasMap);
     const hit = products.find((p) => normalizePersian(p.name) === normalizePersian(desc))
-      || (aliasId ? products.find((p) => Number(p.id) === aliasId) : null);
+      || products.find((p) => normalizePersian(p.name).includes(normalizePersian(desc)) && normalizePersian(desc).length > 2);
     if (hit) matched.push({ productId: hit.id, productName: hit.name, amount });
     else unmatched.push(desc);
   });
   if (!matched.length) {
-    showFlash("هیچ ردیفی با کارت‌های حسابداری تطبیق نکرد و هیچ دریافتی ثبت نشد.\nدر ستون «نام کالا» نام دقیق کالا را از پیشنهادهای کاتالوگ انتخاب کنید و در ستون «اندازه دریافتی» مقدار عددی وارد کنید." + (unmatched.length ? "\nردیف‌های بدون تطبیق: " + unmatched.slice(0, 8).join("، ") : "") + "\nاین پیام تا زمان بستن باقی می‌ماند.", "error", 0);
+    showFlash("هیچ ردیفی با کارت‌های حسابداری تطبیق نکرد.\nدر ستون «نام کالا» نام دقیق کالا را از پیشنهادها انتخاب کنید یا دقیق بنویسید و در ستون «اندازه دریافتی» مقدار عددی وارد کنید." + (unmatched.length ? "\nردیف‌های بدون تطبیق: " + unmatched.slice(0, 8).join("، ") : ""), "error");
     return;
   }
   const confirmed = window.confirm("ثبت دریافت در کارت‌ها:\n" + matched.map((m) => "• " + m.productName + ": " + m.amount).join("\n") + "\n\nشماره مدرک: " + number + " — تاریخ: " + date + "\nادامه؟");
@@ -77,6 +72,6 @@ document.querySelector("#post-to-cards").onclick = async () => {
     persist();
     showFlash("دریافت " + matched.length + " قلم در کارت‌های حسابداری ثبت شد." + (unmatched.length ? "\nردیف‌های بدون تطبیق (ثبت نشدند): " + unmatched.slice(0, 8).join("، ") : ""), "success");
   } catch (error) {
-    showFlash("ثبت دریافت انجام نشد: " + (error.message || "خطای ناشناخته") + "\nهیچ ردیفی از این فرم در کارت‌ها ثبت نشده است؛ پس از رفع علت، دوباره «ثبت در کارت‌ها» را بزنید.\nاین پیام تا زمان بستن باقی می‌ماند.", "error", 0);
+    showFlash("ثبت دریافت انجام نشد: " + (error.message || "خطای ناشناخته"), "error");
   }
 };

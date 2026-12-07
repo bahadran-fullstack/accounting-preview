@@ -106,7 +106,7 @@ function render() {
   list.forEach((r) => {
     const href = "./daily-voucher.html?archive=" + encodeURIComponent(r.id);
     const tr = document.createElement("tr");
-    [fa(r.number), showDate(r.date), r.season || r.meta?.season || "—", r.day, fa(r.items?.length || 0)].forEach((v) => {
+    [r.number, showDate(r.date), r.season || r.meta?.season || "—", r.day, fa(r.items?.length || 0)].forEach((v) => {
       const td = document.createElement("td");
       const a = document.createElement("a");
       a.className = "vlink";

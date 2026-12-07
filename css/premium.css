@@ -1,16 +1,10 @@
-/* تایپوگرافی بسته‌بندی‌شده — Vazirmatn واقعی از assets/fonts (کاملاً آفلاین) */
-@font-face{font-family:"Vazirmatn";src:url("../assets/fonts/Vazirmatn-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"Vazirmatn";src:url("../assets/fonts/Vazirmatn-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:"Vazirmatn";src:url("../assets/fonts/Vazirmatn-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:"Vazirmatn";src:url("../assets/fonts/Vazirmatn-ExtraBold.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
-@font-face{font-family:"Vazirmatn";src:url("../assets/fonts/Vazirmatn-ExtraBold.woff2") format("woff2");font-weight:900;font-style:normal;font-display:swap}
+/* Offline-friendly typography: use bundled/local system fonts; no remote font dependency. */
 
-/* توکن‌های پایه — تم روشن حرفه‌ای با سبز سازمانی (نسخه ۱٫۴٫۱) */
 :root{
-  --ink:#1d3442;--muted:#647985;--paper:#f1f6f4;--surface:#fff;--line:#dde8e6;
-  --navy:#123f38;--navy-2:#175245;--teal:#0e8467;--teal-soft:#e3f4ee;
-  --gold:#d6a85f;--red:#d95d5d;--amber:#d89536;--shadow:0 14px 38px rgba(15,60,50,.08);
-  --radius:22px;--page:#f1f6f4;
+  --ink:#152536;--muted:#718096;--paper:#f3f6f8;--surface:#fff;--line:#e5ebef;
+  --navy:#102638;--navy-2:#19394c;--teal:#159b84;--teal-soft:#e7f6f2;
+  --gold:#d6a85f;--red:#d95d5d;--amber:#d89536;--shadow:0 14px 38px rgba(20,42,58,.08);
+  --radius:22px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -20,28 +14,25 @@ button,a{-webkit-tap-highlight-color:transparent}
 a{color:inherit;text-decoration:none}
 button{cursor:pointer}
 .app-shell{min-height:100vh}
-/* هدر روشن یکپارچه — هرگز نمی‌شکند: wrap در همه اندازه‌ها + پنهان‌سازی تدریجی لینک‌ها */
-.topbar{background:rgba(255,255,255,.96);color:var(--ink);position:relative;border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(24,57,74,.05);backdrop-filter:blur(14px)}
-.topbar:after{content:"";position:absolute;inset:auto -8% -110px auto;width:360px;height:260px;border:1px solid rgba(14,132,103,.1);border-radius:50%;box-shadow:0 0 0 34px rgba(14,132,103,.04),0 0 0 68px rgba(14,132,103,.025);pointer-events:none}
-.topbar-inner{max-width:1440px;margin:auto;padding:16px 34px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;position:relative;z-index:1}
-.brand{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 260px}
-.brand-mark{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#19b48c,#0c6d55);box-shadow:0 5px 14px rgba(14,132,103,.3);font-size:25px;color:#fff;flex-shrink:0}
-.brand h1{font-size:18px;margin:0;font-weight:800;letter-spacing:-.3px;color:#183b4b}
-.brand p{font-size:12px;color:#71838d;margin:1px 0 0}
-.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:0 1 auto;justify-content:flex-end}
-.top-date{font-size:12px;color:#4b6270;padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:#fff}
-.top-link{border:1px solid var(--line);color:#244653;border-radius:12px;padding:9px 14px;font-size:12px;transition:.2s;background:#fff}
-.top-link:hover{background:var(--teal-soft);transform:translateY(-1px)}
-.top-link.primary{border-color:transparent;background:var(--teal);color:#fff;font-weight:700}
-@media(max-width:1240px){.topbar-inner{padding:14px 22px;gap:12px}.brand p{display:none}.top-link{padding:8px 11px;font-size:11.5px}}
-@media(max-width:1000px){.topbar .top-actions .top-link:not(.primary){display:none}.top-actions{flex:1 1 100%;justify-content:flex-start}.topbar .top-date{display:inline-flex}}
+.topbar{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.topbar:after{content:"";position:absolute;inset:auto -8% -100px auto;width:360px;height:260px;border:1px solid rgba(255,255,255,.08);border-radius:50%;box-shadow:0 0 0 34px rgba(255,255,255,.025),0 0 0 68px rgba(255,255,255,.02);pointer-events:none}
+.topbar-inner{max-width:1440px;margin:auto;padding:20px 34px;display:flex;align-items:center;justify-content:space-between;gap:24px;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand-mark{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#1eb79a,#0e806f);box-shadow:0 8px 18px rgba(14,128,111,.27);font-size:25px}
+.brand h1{font-size:18px;margin:0;font-weight:800;letter-spacing:-.3px}
+.brand p{font-size:12px;color:#b8c9d1;margin:1px 0 0}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top-date{font-size:12px;color:#d6e2e8;padding:9px 13px;border:1px solid rgba(255,255,255,.14);border-radius:999px}
+.top-link{border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:12px;padding:9px 14px;font-size:12px;transition:.2s;background:rgba(255,255,255,.04)}
+.top-link:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+.top-link.primary{border-color:transparent;background:var(--teal);font-weight:700}
 .page-wrap{max-width:1440px;margin:auto;padding:30px 34px 56px}
-.hero{position:relative;overflow:hidden;border-radius:26px;padding:30px 32px;background:linear-gradient(115deg,#0e3d33 0%,#0f5c4a 55%,#0e8467 100%);color:white;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:26px}
-.hero:before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;border:1px solid rgba(255,255,255,.14);left:20%;top:-190px;box-shadow:0 0 0 35px rgba(255,255,255,.04),0 0 0 70px rgba(255,255,255,.03)}
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:32px 34px;background:linear-gradient(118deg,#17384d 0%,#1d5360 56%,#168d7b 100%);color:white;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:26px}
+.hero:before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;border:1px solid rgba(255,255,255,.13);left:20%;top:-190px;box-shadow:0 0 0 35px rgba(255,255,255,.035),0 0 0 70px rgba(255,255,255,.025)}
 .hero-content{position:relative;z-index:1;max-width:720px}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#a7ecd2;font-size:12px;font-weight:700;letter-spacing:.2px}
-.live-dot{width:7px;height:7px;border-radius:50%;background:#5fe3b8;box-shadow:0 0 0 5px rgba(95,227,184,.15)}
-.hero h2{font-size:clamp(23px,3vw,34px);line-height:1.35;margin:12px 0 9px;font-weight:900;letter-spacing:-.5px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#b7efe2;font-size:12px;font-weight:700;letter-spacing:.2px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#66e1bd;box-shadow:0 0 0 5px rgba(102,225,189,.13)}
+.hero h2{font-size:clamp(23px,3vw,34px);line-height:1.35;margin:12px 0 9px;font-weight:800;letter-spacing:-.7px}
 .hero p{font-size:13px;color:#d6e8e8;margin:0;max-width:620px}
 .hero-actions{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px}
 .btn{border:0;border-radius:13px;padding:11px 16px;font-weight:700;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .18s,box-shadow .18s,background .18s}
@@ -191,27 +182,3 @@ body.sidebar-open{padding-right:238px}
 
 /* مأموریت ۴: هیچ اسکرول افقی صفحه‌ای نباید رخ دهد؛ جدول‌های پهن درون ظرف خود اسکرول می‌شوند */
 html,body{overflow-x:clip}
-
-
-/* نسخه ۱.۴.۱ — ناوبری روشن شناور، آیکون‌های خطی و لایه پیام سراسری */
-.app-sidebar{background:linear-gradient(180deg,#fff 0%,#f0f7f5 100%);color:#234451;border-left:1px solid var(--line);box-shadow:-12px 0 34px rgba(20,61,77,.07)}
-.sidebar-brand{color:#183b4b}
-.sidebar-brand .brand-mark{background:linear-gradient(145deg,#19b48c,#0c6d55);color:#fff;border-radius:50%}
-.sidebar-link{color:#49616d}
-.sidebar-link:hover{background:#e6f4f0;color:#12645b}
-.sidebar-link.active{background:#dff1ed;color:#12645b;font-weight:700}
-.sidebar-toggle{position:fixed;top:auto;right:18px;bottom:18px;width:62px;height:58px;border-radius:19px;border:1px solid #c9e5df;background:linear-gradient(145deg,#0e8467,#0f5c4a);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;box-shadow:0 8px 24px rgba(14,132,103,.35)}
-.sidebar-toggle .menu-toggle-mark{font-size:20px;line-height:1.05;font-weight:700}
-.sidebar-toggle .menu-toggle-label{font-size:10px;font-weight:800;letter-spacing:0}
-.float-scroll{background:#fff;color:var(--teal);border-color:#cfe2e5}
-@media(max-width:700px){.sidebar-toggle{right:14px;bottom:14px;width:56px;height:54px}.app-sidebar{background:#fff}}
-/* آیکون‌های خطی منوی کناری */
-.sidebar-icon{display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px}
-.sidebar-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-
-/* خطاها و پیام‌های سیستمی بالاتر از تمام مودال‌ها و پنل‌ها */
-#flash-region{z-index:2147483647!important;pointer-events:none!important}
-#flash-region .flash-banner{pointer-events:auto!important;max-height:min(45vh,360px);overflow:auto;font-size:14px;line-height:2.1;border-radius:14px;box-shadow:0 12px 34px rgba(16,58,48,.18)}
-
-/* سرصفحه گفت‌وگوها با هویت سبز */
-.dialog-head{background:linear-gradient(115deg,#123f38,#0f5c4a)}

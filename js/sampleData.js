@@ -118,14 +118,7 @@ function getTransactionDescription(productId, type) {
 }
 
 // تولید داده‌های نمونه برای تمام کالاها
-// حفاظت دادهٔ واقعی: این تابع کل فروشگاه transactions را پاک می‌کند و ردیف‌های
-// تصادفی با «شناسه‌های foodProducts» (که با کاتالوگ مرکزی هم‌معنا نیستند) می‌نویسد؛
-// بنابراین فقط با پرچم صریح کنسول اجرا می‌شود و در استفاده روزمره غیرفعال است.
 export async function generateAllSampleData() {
-  if (typeof window !== "undefined" && window.__ALLOW_DESTRUCTIVE_SAMPLE_DATA !== true) {
-    console.warn("تولید داده نمونهٔ تخریب‌کننده غیرفعال است (حفاظت از داده واقعی). برای اجازهٔ صریح: window.__ALLOW_DESTRUCTIVE_SAMPLE_DATA = true");
-    return false;
-  }
   try {
     const db = await openDatabase();
 
@@ -174,13 +167,8 @@ export async function generateAllSampleData() {
   }
 }
 
-// بررسی و پر کردن خودکار داده‌های خالی — غیرفعال شده (حفاظت از داده واقعی)؛
-// هیچ صفحه‌ای نباید به‌طور خودکار دادهٔ نمونه بنویسد.
+// بررسی و پر کردن خودکار داده‌های خالی
 export async function checkAndFillSampleData() {
-  if (typeof window !== "undefined" && window.__ALLOW_DESTRUCTIVE_SAMPLE_DATA !== true) {
-    console.warn("پر کردن خودکار دادهٔ نمونه غیرفعال است (حفاظت از داده واقعی).");
-    return false;
-  }
   try {
     const db = await openDatabase();
     const tx = db.transaction("transactions", "readonly");

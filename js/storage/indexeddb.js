@@ -5,68 +5,6 @@ const DB_NAME = "AccountingSystemDB";
 let dbInstance = null;
 let openingPromise = null;
 
-// بوت‌استرپ کاتالوگ مرکزی — فقط برای «پایگاه دادهٔ تازه»:
-//  • ۷۰ کارت پایه از js/data/productCatalog.js در فروشگاه products ثبت می‌شود.
-//  • کارت «برنج ایرانی درجه یک» (id 6) به‌صورت آرشیو ثبت می‌شود (تکراری با برنج هندی؛
-//    گردش‌های تاریخی حذف نمی‌شوند).
-//  • کارت «برنج هندی» (id 7) موجودی اولیهٔ هدف ۵۰۰۰ کیلوگرم می‌گیرد و یک سند افتتاحیهٔ
-//    واقعی با تاریخ ۱۴۰۵/۰۱/۰۱ برای آن ثبت می‌شود.
-// پایگاه‌های دارای دادهٔ کاربر هرگز دست‌نخورده باقی می‌مانند.
-const CATALOG_BOOTSTRAP_FLAG = "accounting-catalog-bootstrap-v1";
-
-async function ensureCatalogBootstrap() {
-  let already = false;
-  try { already = localStorage.getItem(CATALOG_BOOTSTRAP_FLAG) === "1"; } catch (_) { already = false; }
-  if (already) return;
-  const db = dbInstance;
-  if (!db) return;
-  const count = await new Promise((resolve, reject) => {
-    const tx = db.transaction("products", "readonly");
-    const request = tx.objectStore("products").count();
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error || new Error("شمارش کارت‌های موجود ناموفق بود."));
-  });
-  if (Number(count) === 0) {
-    const now = new Date().toISOString();
-    const seedRows = (productCatalog || []).map((item) => ({
-      id: Number(item.id),
-      name: item.name,
-      category: item.category || "",
-      unit: item.unit || "",
-      stock: Number(item.stock || 0),
-      initialStock: 0,
-      icon: item.icon || "",
-      code: "PRD-" + String(item.id).padStart(3, "0"),
-      isCustom: false,
-      archived: Number(item.id) === 6,
-      status: Number(item.id) === 6 ? "غیرفعال — کارت تکراری برنج" : "فعال",
-      createdAt: now,
-      updatedAt: now,
-    }));
-    const rice = seedRows.find((row) => row.id === 7);
-    if (rice) rice.initialStock = 5000;
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(["products", "transactions"], "readwrite");
-      const products = tx.objectStore("products");
-      const movements = tx.objectStore("transactions");
-      seedRows.forEach((row) => products.put(row));
-      if (rice) {
-        movements.add({
-          productId: 7, cardId: "card_7", type: "in", amount: 5000, date: "1405/01/01",
-          documentNumber: "افتتاحیه", section: "افتتاحیه",
-          description: "موجودی اولیه برنج هندی — پایگاه داده تازه (۵٬۰۰۰ کیلوگرم)",
-          openingStock: true, createdAt: now,
-        });
-      }
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error || new Error("ثبت بوت‌استرپ کاتالوگ ناموفق بود."));
-      tx.onabort = () => reject(tx.error || new Error("بوت‌استرپ کاتالوگ لغو شد."));
-    });
-    console.info("کاتالوگ مرکزی (۷۰ کارت پایه) در پایگاه دادهٔ تازه ایجاد شد.");
-  }
-  try { localStorage.setItem(CATALOG_BOOTSTRAP_FLAG, "1"); } catch (_) {}
-}
-
 function ensureSchema(db, upgradeTransaction) {
   if (!db.objectStoreNames.contains("products")) {
     db.createObjectStore("products", { keyPath: "id" });
@@ -139,29 +77,13 @@ async function __local_openDatabase() {
         resolve(dbInstance);
       };
     };
-  }).then((db) => ensureCatalogBootstrap().catch((error) => console.warn("بوت‌استرپ کاتالوگ ناموفق بود", error)).then(() => db)).finally(() => { openingPromise = null; });
+  }).finally(() => { openingPromise = null; });
   return openingPromise;
 }
 
 function activeTransactions(rows) {
-  // ردیف‌های آزمایشی و گردش‌های ابطال‌شده در مانده واقعی وارد نمی‌شوند.
+  // ردیف‌های «آزمایشی» فقط برای تمرین نمایش داده می‌شوند و در هیچ محاسبه واقعی وارد نیستند.
   return rows.filter((row) => !row.voided && row.status !== "voided" && !row.demo);
-}
-function isOpeningStockMovement(row) {
-  const identity = [row.documentNumber, row.description, row.section].filter(Boolean).join(" ");
-  return row.openingStock === true || /افتتاحیه|موجودی اولیه|موجودی افتتاحیه/.test(identity);
-}
-function makeOpeningStockMovement(productId, amount, date) {
-  return {
-    productId, type: "in", amount: Number(amount), date,
-    documentNumber: "افتتاحیه", section: "انبار اصلی",
-    description: "موجودی افتتاحیه مبنای کارت",
-    openingStock: true, createdAt: new Date(0).toISOString()
-  };
-}
-function earliestMovementDate(rows, fallback) {
-  const ordered = rows.slice().sort((a, b) => transactionDateKey(a).localeCompare(transactionDateKey(b)));
-  return ordered[0]?.date || fallback;
 }
 function balanceOf(rows) {
   return activeTransactions(rows).reduce((balance, row) => {
@@ -286,14 +208,6 @@ async function __local_addProduct(product, minimumId = 70) {
         const initialStock = Number(product.initialStock || 0);
         if (!name) throw new Error("نام کالا الزامی است.");
         if (!unit) throw new Error("واحد کالا الزامی است.");
-        // قاعدهٔ کاتالوگ مرکزی: ایجاد کارت تکراری برای کالای موجود ممنوع است؛
-        // نام نرمال‌شده (حروف، اعراب، فاصله و ZWNJ) باید در کل کاتالوگ فعال یکتا باشد.
-        const normalisedName = normalizePersian(name).replace(/\s+/g, " ").trim().toLocaleLowerCase("fa-IR");
-        const duplicate = (rows || []).find((row) =>
-          !row.archived && normalizePersian(String(row.name || "")).replace(/\s+/g, " ").trim().toLocaleLowerCase("fa-IR") === normalisedName);
-        if (duplicate) {
-          throw new Error(`کارت تکراری: کالای «${duplicate.name}» (کد ${duplicate.code || duplicate.id}) از قبل در کاتالوگ مرکزی وجود دارد؛ هر کالا فقط یک کارت حسابداری دارد. برای نام‌های مترادف از نگاشت مرکزی استفاده کنید.`);
-        }
         if (!Number.isFinite(initialStock) || initialStock < 0) throw new Error("موجودی اولیه باید صفر یا بیشتر باشد.");
         created = {
           id, name, category, unit, initialStock, stock: initialStock,
@@ -604,29 +518,9 @@ async function __local_updateVoucher(id, changes) {
     tx.onabort = () => reject(failure || tx.error || new Error("ویرایش حواله لغو شد."));
   });
 }
-// شناسهٔ کالاهایی که حداقل یک گردش فعال دارند — مبنای تصمیم «آیا کارت به تزریق
-// موجودی افتتاحیه نیاز دارد یا افتتاحیه را داخل تاریخچهٔ خودش دارد».
-async function __local_getProductIdsHavingTransactions() {
+async function __local_issueVoucher(id, openingStockByProduct = {}) {
   const db = await openDatabase();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(["transactions"], "readonly");
-    const request = tx.objectStore("transactions").getAll();
-    request.onsuccess = () => {
-      const ids = new Set();
-      activeTransactions(request.result || []).forEach((row) => {
-        const pid = Number(row.productId) > 0
-          ? Number(row.productId)
-          : Number(String(row.cardId || "").replace("card_", "")) || null;
-        if (pid) ids.add(pid);
-      });
-      resolve(ids);
-    };
-    request.onerror = () => reject(request.error || new Error("خواندن فهرست گردش‌ها ناموفق بود."));
-  });
-}
-
-async function __local_issueVoucher(id, openingStockByProduct = {}) {
-  const db = await openDatabase();  return new Promise((resolve, reject) => {
     const tx = db.transaction(["vouchers", "transactions"], "readwrite");
     const vouchers = tx.objectStore("vouchers"), movements = tx.objectStore("transactions");
     const voucherReq = vouchers.get(Number(id)), allReq = movements.getAll();
@@ -644,15 +538,11 @@ async function __local_issueVoucher(id, openingStockByProduct = {}) {
           grouped.get(pid).push(item);
         });
         for (const [pid, items] of grouped) {
-          const related = activeTransactions(allRows.filter((row) => Number(row.productId) === pid || row.cardId === `card_${pid}`));
+          const related = allRows.filter((row) => Number(row.productId) === pid || row.cardId === `card_${pid}`);
           const baseline = related.slice();
-          // موجودی اولیه باید حتی در صورت وجود دریافت/واگذاری‌های بعدی نیز لحاظ شود؛
-          // فقط وقتی سند افتتاحیه واقعی قبلاً وجود دارد، از افزودن دوباره آن جلوگیری می‌کنیم.
-          const openingAmount = Number(openingStockByProduct[pid] || 0);
-          if (!related.some(isOpeningStockMovement) && openingAmount > 0) {
-            const openingRow = makeOpeningStockMovement(pid, openingAmount, earliestMovementDate(related, voucher.date));
-            baseline.push(openingRow);
-            newRows.push(openingRow);
+          if (!related.length && Number(openingStockByProduct[pid] || 0) > 0) {
+            baseline.push({ productId: pid, type: "in", amount: Number(openingStockByProduct[pid]), date: voucher.date, documentNumber: "افتتاحیه", section: "انبار اصلی", description: "موجودی افتتاحیه (تولید خودکار هنگام نخستین ثبت حواله)", createdAt: new Date(0).toISOString() });
+            newRows.push(baseline[0]);
           }
           const outgoing = items.map((item) => ({
             productId: pid, cardId: `card_${pid}`, type: "out", amount: Number(item.quantity),
@@ -660,23 +550,7 @@ async function __local_issueVoucher(id, openingStockByProduct = {}) {
             description: item.notes || voucher.notes || "واگذاری طبق حواله", createdAt: new Date().toISOString(), voucherId: Number(id),
           }));
           const deficit = findChronologicalDeficit([...baseline, ...outgoing]);
-          if (deficit) {
-            const productName = items.map((item) => item.productName).filter(Boolean)[0] || `کارت ${pid}`;
-            // «مانده» در پیام خطا باید ماندهٔ همان تاریخ کسری باشد، نه مجموع بی‌تاریخ کارت؛
-            // دریافت‌های ثبت‌شده با تاریخ بعد از تاریخ کسری، آن کسری را پوشش نمی‌دهند.
-            const deficitKey = transactionDateKey(deficit.row);
-            const availableAtDeficit = balanceOf(baseline.filter((row) => transactionDateKey(row) <= deficitKey));
-            const availableToday = balanceOf(baseline);
-            const required = outgoing.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
-            const faAmount = (value) => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 3 }).format(Number(value) || 0);
-            const unit = items.find((item) => item.unit)?.unit || "";
-            throw new Error(
-              `موجودی کالای «${productName}» در تاریخ ${deficit.row.date} کافی نیست.` +
-              `\nمانده در تاریخ کسری: ${faAmount(availableAtDeficit)} ${unit} — مانده کل کارت: ${faAmount(availableToday)} ${unit} — مقدار این حواله: ${faAmount(required)} ${unit}.` +
-              `\nاگر دریافت‌هایی با تاریخ بعد از ${deficit.row.date} ثبت شده‌اند، آن دریافت‌ها کسری این تاریخ را پوشش نمی‌دهند؛ تاریخ دریافت را به قبل از تاریخ حواله اصلاح کنید یا تاریخ حواله را تغییر دهید.` +
-              `\nهیچ قلمی ثبت یا کسر نشد (تراکنش اتمیک).`
-            );
-          }
+          if (deficit) throw new Error(`موجودی کالا با شناسه ${pid} برای ثبت این حواله کافی نیست؛ تاریخ ${deficit.row.date} به کسری می‌رسد.`);
           newRows.push(...outgoing); issuedRows.push(...outgoing);
         }
         if (!newRows.length) throw new Error("حواله فاقد گردش قابل ثبت است.");
@@ -862,13 +736,11 @@ async function __local_reissueVoucherWithItems(id, newItems, openingStockByProdu
         });
         const newRows = [], outgoingRows = [];
         for (const [pid, pidItems] of grouped) {
-          const related = activeTransactions(allRows.filter((row) => (Number(row.productId) === pid || row.cardId === `card_${pid}`) && !row.__voidedNow));
+          const related = allRows.filter((row) => (Number(row.productId) === pid || row.cardId === `card_${pid}`) && !row.__voidedNow);
           const baseline = related.slice();
-          const openingAmount = Number(openingStockByProduct[pid] || 0);
-          if (!related.some(isOpeningStockMovement) && openingAmount > 0) {
-            const openingRow = makeOpeningStockMovement(pid, openingAmount, earliestMovementDate(related, voucher.date));
-            baseline.push(openingRow);
-            newRows.push(openingRow);
+          if (!related.length && Number(openingStockByProduct[pid] || 0) > 0) {
+            baseline.push({ productId: pid, type: "in", amount: Number(openingStockByProduct[pid]), date: voucher.date, documentNumber: "افتتاحیه", section: "انبار اصلی", description: "موجودی افتتاحیه (تولید خودکار هنگام نخستین ثبت حواله)", createdAt: new Date(0).toISOString() });
+            newRows.push(baseline[0]);
           }
           const outgoing = pidItems.map((item) => ({
             productId: pid, cardId: `card_${pid}`, type: "out", amount: Number(item.quantity),
@@ -1185,8 +1057,6 @@ async function __local_importBackupData(payload) {
 // ==================================================================
 import { saveStatusStart, saveStatusDone, saveStatusError } from "../components/saveStatus.js";
 import { buildAuditEntries, getOperatorName } from "./auditLog.js";
-import { productCatalog } from "../data/productCatalog.js";
-import { normalizePersian } from "../utils/persianText.js";
 
 const AUDIT_EXEMPT = new Set(["addAuditEntry", "listAuditEntries", "deleteAuditEntries"]);
 
@@ -1222,7 +1092,7 @@ async function callStorage(name, args, options = {}) {
     throw error;
   }
 }
-const READ_ONLY_CALLS = new Set(["checkDatabase", "countDemoTransactions", "deleteAuditEntries", "exportBackupData", "getAllProducts", "getAllTransactions", "getAllVouchers", "getCardStatistics", "getDocumentNumberRecord", "getLedgerAudit", "getProductIdsHavingTransactions", "getProduct", "getProductBalance", "getTotalTransactionCount", "getTransactionById", "getTransactionsByProduct", "getVoucher", "isDocumentNumberTaken", "listAuditEntries", "listDocumentNumbers", "normalizeDocumentNumber"]);
+const READ_ONLY_CALLS = new Set(["checkDatabase", "countDemoTransactions", "deleteAuditEntries", "exportBackupData", "getAllProducts", "getAllTransactions", "getAllVouchers", "getCardStatistics", "getDocumentNumberRecord", "getLedgerAudit", "getProduct", "getProductBalance", "getTotalTransactionCount", "getTransactionById", "getTransactionsByProduct", "getVoucher", "isDocumentNumberTaken", "listAuditEntries", "listDocumentNumbers", "normalizeDocumentNumber"]);
 const __localExports = { addProduct: __local_addProduct,
   addTransaction: __local_addTransaction,
   cancelVoucher: __local_cancelVoucher,
@@ -1239,7 +1109,6 @@ const __localExports = { addProduct: __local_addProduct,
   getCardStatistics: __local_getCardStatistics,
   getDocumentNumberRecord: __local_getDocumentNumberRecord,
   getLedgerAudit: __local_getLedgerAudit,
-  getProductIdsHavingTransactions: __local_getProductIdsHavingTransactions,
   getProduct: __local_getProduct,
   getProductBalance: __local_getProductBalance,
   getTotalTransactionCount: __local_getTotalTransactionCount,
@@ -1304,7 +1173,6 @@ export function getAllVouchers(...args) { return callStorage("getAllVouchers", a
 export function getCardStatistics(...args) { return callStorage("getCardStatistics", args); }
 export function getDocumentNumberRecord(...args) { return callStorage("getDocumentNumberRecord", args); }
 export function getLedgerAudit(...args) { return callStorage("getLedgerAudit", args); }
-export function getProductIdsHavingTransactions(...args) { return callStorage("getProductIdsHavingTransactions", args); }
 export function getProduct(...args) { return callStorage("getProduct", args); }
 export function getProductBalance(...args) { return callStorage("getProductBalance", args); }
 export function getTotalTransactionCount(...args) { return callStorage("getTotalTransactionCount", args); }

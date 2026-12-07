@@ -1,12 +1,8 @@
 import { productCatalog } from "../data/productCatalog.js";
-import { resolveAlias, loadAliasMap, saveAliasEntry } from "../data/catalog-aliases.js";
 import { beforePersist } from "../storage/auditLog.js";
 import { normalizePersian } from "../utils/persianText.js";
 import {
   createVoucher,
-  updateVoucher,
-  getAllProducts,
-  addProduct,
   cancelVoucher,
   reissueVoucherWithItems,
   registerDocumentNumber,
@@ -16,9 +12,10 @@ import {
 } from "../storage/indexeddb.js";
 import { issueVoucher } from "../modules/voucher-db.js";
 import { resolvePlanSource } from "../services/planSource.js";
+import { getTransactionsByProduct } from "../storage/indexeddb.js";
 import { showFlash } from "../components/flash.js";
 import { faDigits, attachPersianNumberInput } from "../utils/persianInput.js";
-import { attachDatePicker, jalaliMonthLength } from "../utils/persianDatePicker.js?v=141";
+import { attachDatePicker } from "../utils/persianDatePicker.js";
 
 const STORE_KEY = "accounting-weekly-plans-by-season-v1";
 const LEGACY_WEEKLY_KEY = "accounting-weekly-plan-fa-v2";
@@ -49,16 +46,6 @@ function jalaliToday() {
   const v = Object.fromEntries(p.map((x) => [x.type, x.value]));
   return `${v.year}/${v.month}/${v.day}`;
 }
-function compareJalaliDates(a, b) {
-  const parse = (value) => {
-    const m = digits(value || "").match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/);
-    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
-  };
-  const left = parse(a), right = parse(b);
-  if (!left || !right) return null;
-  for (let i = 0; i < 3; i++) { if (left[i] !== right[i]) return left[i] < right[i] ? -1 : 1; }
-  return 0;
-}
 function seasonFromJalali(dateStr) {
   const m = digits(dateStr || "").match(/^\d{4}[\/-](\d{1,2})/);
   if (!m) return null;
@@ -70,24 +57,10 @@ function seasonFromJalali(dateStr) {
   return null;
 }
 
-const params = new URLSearchParams(location.search);
-const createBlankVoucherState = () => ({
-  meta: {
-    organization: "سررشته‌داری", unit: "",
-    season: seasonFromJalali(jalaliToday()) || "پاییز",
-    day: "شنبه", date: jalaliToday(), docNumber: "",
-    breakfastCount: "۲۴", lunchCount: "۲۴", dinnerCount: "۲۴"
-  },
-  items: []
-});
 let state;
-if (params.get("new") === "1") {
-  // ایجاد حواله مستقل؛ هیچ شناسه یا وضعیت حواله قبلی به فرم جدید منتقل نمی‌شود.
-  state = createBlankVoucherState();
-} else {
-  try { state = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("accounting-daily-voucher-form-v2") || "null"); } catch {}
-}
-if (!state) state = createBlankVoucherState();
+try { state = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("accounting-daily-voucher-form-v2") || "null"); } catch {}
+if (!state) state = { meta: { organization: "سررشته‌داری", unit: "", season: "پاییز", day: "شنبه", docNumber: "", breakfastCount: "", lunchCount: "", dinnerCount: "" }, items: [] };
+const params = new URLSearchParams(location.search);
 if (!state.meta.date) state.meta.date = jalaliToday();
 if (params.get("day")) state.meta.day = params.get("day");
 if (params.get("season") && SEASONS.includes(params.get("season"))) state.meta.season = params.get("season");
@@ -102,6 +75,18 @@ if (params.get("archive")) {
 Object.entries(state.meta || {}).forEach(([k, v]) => { const el = document.querySelector(`[data-meta="${k}"]`); if (el) el.value = v ?? ""; });
 
 const rows = $("#rows");
+rows.addEventListener("input", (event) => {
+  const input = event.target.closest(".qty-input");
+  if (!input) return;
+  const rowIndex = Number(input.dataset.row);
+  const mealIndex = Number(input.dataset.meal);
+  const item = state.items[rowIndex];
+  if (!item || !Number.isInteger(mealIndex) || mealIndex < 0 || mealIndex > 2) return;
+  const raw = digits(input.value).trim();
+  item.amounts[mealIndex] = raw === "" ? "" : (Number(raw) > 0 ? Number(raw) : "");
+  recalc();
+  save(true);
+});
 function readArchive() {
   try { const x = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || "[]"); return Array.isArray(x) ? x : []; } catch { return []; }
 }
@@ -130,11 +115,10 @@ function getRowsFromWeekly() {
       const v = Number(digits(raw)) || 0;
       return v > 0 ? v : "";
     });
-    // مأخذ پیش‌فرض برنج ناهار در همه فصل‌ها: شنبه تا پنجشنبه ۱۷۰ و جمعه ۳۰؛ مقادیر صریح ذخیره‌شده حفظ می‌شوند.
-    if (cleanName(item.name).includes("برنج") && amounts[1] === "") {
-      if (d === 6) amounts[1] = 30;
-      else if (lunchDish.includes("عدس")) amounts[1] = 140;
-      else amounts[1] = 170;
+    // قاعده مأخذ برنج در ناهار: به‌طور معمول ۱۷۰ گرم؛ استثنا: عدس‌پلو با ۱۴۰ گرم.
+    if (cleanName(item.name).includes("برنج")) {
+      if (lunchDish.includes("عدس")) amounts[1] = 140;
+      else if (amounts[1] === "") amounts[1] = 170;
     }
     return { name: item.name, amounts };
   }).filter((item) => item.amounts.some((v) => v !== ""));
@@ -144,165 +128,29 @@ function getRowsFromWeekly() {
 function cleanName(name) {
   return normalizePersian(String(name || "").replace(/\(ناواضح\)|؟|\(نامعلوم\)/g, "")).replace(/\s+/g, " ").trim();
 }
-async function buildProductMap() {
-  const byName = new Map();
-  const byId = new Map();
-  const add = (product) => {
-    // کارت‌های آرشیوشده از نگاشت حواله حذف می‌شوند تا به‌اشتباه کسر نشوند.
-    if (product.archived) return;
-    const key = cleanName(product.name);
-    if (!key || !Number.isInteger(Number(product.id)) || Number(product.id) <= 0) return;
-    const value = { id: Number(product.id), unit: product.unit || "کیلوگرم", name: product.name };
-    byId.set(value.id, value);
-    const previous = byName.get(key);
-    if (previous && Number(previous.id) !== Number(value.id)) byName.set(key, { ambiguous: true, name: product.name });
-    else if (!previous?.ambiguous) byName.set(key, value);
-  };
-  (productCatalog || []).forEach(add);
-  // کارت‌های ساخته‌شده/تغییریافته توسط حسابدار نیز باید در حواله قابل شناسایی باشند.
-  try { (await getAllProducts()).filter((p) => !p.reserved && p.name).forEach(add); } catch (error) { console.warn("خواندن کارت‌های حسابداری برای حواله ناموفق بود", error); }
-  return { byName, byId };
+function buildProductMap() {
+  const map = new Map();
+  (productCatalog || []).forEach((p) => map.set(cleanName(p.name), { id: Number(p.id), unit: p.unit, name: p.name }));
+  return map;
 }
-function matchProduct(name, map, byId) {
-  // اتصال کالا فقط با نام دقیق و یکتا یا نگاشت تأییدشدهٔ حسابدار (نگاشت مرکزی نام‌ها)
-  // مجاز است؛ تطبیق تقریبی می‌تواند موجودی کارت اشتباه را کم کند.
+function matchProduct(name, map) {
   const key = cleanName(name);
-  if (key && map.has(key)) {
-    const exact = map.get(key);
-    return exact?.ambiguous ? null : exact;
+  if (!key) return null;
+  if (map.has(key)) return map.get(key);
+  for (const [candidate, product] of map) {
+    if (candidate.length >= 4 && key.length >= 4 && (key.includes(candidate) || candidate.includes(key))) return product;
   }
-  const aliasId = resolveAlias(name);
-  if (aliasId && byId?.has(aliasId)) return byId.get(aliasId);
   return null;
-}
-
-// گفت‌وگوی نگاشت اقلام بدون کارت: سیستم فقط «پیشنهاد» می‌دهد؛ اتصال نهایی با
-// تصمیم حسابدار ثبت می‌شود (نگاشت ماندگار) یا کارت جدید ساخته می‌شود — هرگز حدس سیستمی.
-function openMappingDialog(unmatchedNames, map, byId) {
-  return new Promise((resolve) => {
-    const dialog = document.createElement("dialog");
-    dialog.className = "mapping-dialog";
-    dialog.innerHTML = "";
-    const head = document.createElement("div");
-    head.className = "dialog-head";
-    head.innerHTML = "<h3>اتصال اقلام برنامه غذایی به کارت‌های کاتالوگ مرکزی</h3>";
-    const body = document.createElement("div");
-    body.className = "dialog-body mapping-body";
-    const note = document.createElement("p");
-    note.className = "panel-subtitle";
-    note.textContent = "برای هر قلم، کارت اصلی را انتخاب کنید یا کارت جدید بسازید. این نگاشت یک‌بار ثبت و برای حواله‌های بعدی استفاده می‌شود. تا تکمیل نگاشت، هیچ موجودی کسر نمی‌شود.";
-    body.append(note);
-    const choices = [];
-    const allCandidates = [...byId.values()].filter((p) => !p.archived);
-    const itemKeyOf = (n) => cleanName(n);
-    unmatchedNames.forEach((rawName) => {
-      const row = document.createElement("div");
-      row.className = "mapping-row";
-      const title = document.createElement("strong");
-      title.textContent = rawName;
-      row.append(title);
-      const controls = document.createElement("div");
-      controls.className = "mapping-controls";
-      const select = document.createElement("select");
-      select.className = "tool-select";
-      select.dataset.role = "target";
-      const itemKey = itemKeyOf(rawName);
-      const ranked = allCandidates
-        .map((p) => {
-          const pk = cleanName(p.name);
-          const score = pk === itemKey ? 3 : (pk.includes(itemKey) || itemKey.includes(pk)) ? 2 : 0;
-          return { p, score };
-        })
-        .sort((a, b) => b.score - a.score || a.p.name.localeCompare(b.p.name, "fa"))
-        .slice(0, 10);
-      const placeholder = document.createElement("option");
-      placeholder.value = ""; placeholder.textContent = "— انتخاب کارت اصلی (پیشنهادهای سیستم) —";
-      select.append(placeholder);
-      ranked.forEach(({ p }) => {
-        const option = document.createElement("option");
-        option.value = String(p.id);
-        option.textContent = p.name + " (واحد: " + (p.unit || "—") + ")#card-" + p.id;
-        select.append(option);
-      });
-      const createOption = document.createElement("label");
-      createOption.className = "mapping-new";
-      createOption.innerHTML = '<input type="radio" name="map-' + String(rawName).length + '-' + encodeURIComponent(rawName).slice(0, 12) + '" value="link" checked> اتصال به کارت انتخابی';
-      const newCardOption = document.createElement("label");
-      newCardOption.className = "mapping-new";
-      newCardOption.innerHTML = '<input type="radio" value="create"> ایجاد کارت جدید با همین نام';
-      const unitSelect = document.createElement("select");
-      unitSelect.className = "tool-select";
-      unitSelect.dataset.role = "unit";
-      unitSelect.hidden = true;
-      ["کیلوگرم", "گرم", "عدد", "لیتر", "بطری", "قوطی", "بسته", "شیشه", "کیسه"].forEach((u) => {
-        const option = document.createElement("option");
-        option.value = u; option.textContent = "واحد کارت جدید: " + u;
-        unitSelect.append(option);
-      });
-      const modeRadios = [createOption, newCardOption].map((label) => label.querySelector("input"));
-      modeRadios.forEach((radio) => {
-        radio.name = createOption.querySelector("input").name;
-        radio.addEventListener("change", () => {
-          const mode = modeRadios.find((r) => r.checked)?.value || "link";
-          select.disabled = mode !== "link";
-          unitSelect.hidden = mode !== "create";
-        });
-      });
-      controls.append(select, createOption, newCardOption, unitSelect);
-      row.append(controls);
-      body.append(row);
-      choices.push({ name: rawName, select, modeRadios, unitSelect });
-    });
-    const actions = document.createElement("div");
-    actions.className = "dialog-actions";
-    const cancel = document.createElement("button");
-    cancel.type = "button"; cancel.className = "btn btn-outline"; cancel.textContent = "انصراف (حواله ثبت نمی‌شود)";
-    const confirm = document.createElement("button");
-    confirm.type = "button"; confirm.className = "btn btn-teal"; confirm.textContent = "ثبت نگاشت‌ها و ادامه حواله";
-    actions.append(cancel, confirm);
-    dialog.append(head, body, actions);
-    document.body.append(dialog);
-    dialog.showModal();
-    cancel.addEventListener("click", () => { dialog.close(); dialog.remove(); resolve(false); });
-    confirm.addEventListener("click", async () => {
-      try {
-        for (const choice of choices) {
-          const mode = choice.modeRadios.find((r) => r.checked)?.value || "link";
-          if (mode === "create") {
-            const unit = choice.unitSelect.value || "کیلوگرم";
-            const created = await addProduct({ name: choice.name, category: "برنامه غذایی", unit, stock: 0, initialStock: 0 });
-            const newId = Number(created?.id);
-            if (!newId) throw new Error("ایجاد کارت جدید برای «" + choice.name + "» ناموفق بود.");
-            saveAliasEntry(choice.name, newId, { unit, productName: choice.name });
-          } else {
-            const targetId = Number(choice.select.value);
-            if (!targetId) {
-              showFlash("برای قلم «" + choice.name + "» کارت اصلی انتخاب نشد؛ نگاشت کامل نیست و حواله ثبت نشد.", "error", 0);
-              return;
-            }
-            const target = byId.get(targetId);
-            saveAliasEntry(choice.name, targetId, { unit: target?.unit || "", productName: target?.name || "" });
-          }
-        }
-        dialog.close(); dialog.remove();
-        resolve(true);
-      } catch (error) {
-        showFlash("ثبت نگاشت انجام نشد: " + (error.message || "خطای ناشناخته"), "error", 0);
-      }
-    });
-  });
 }
 
 function recalc() {
   const totals = [0, 0, 0];
   let grand = 0;
   [...rows.children].forEach((tr, i) => {
-    const item = state.items[i] || {};
-    const amounts = item.amounts || [];
+    const item = state.items[i];
     let rowTotal = 0;
-    MEALS.forEach((_, m) => {
-      const v = amounts[m];
-      const sum = (v === "" || v == null) ? 0 : (Number(v) || 0) * count(MEAL_KEYS[m]);
+    item.amounts.forEach((v, m) => {
+      const sum = v === "" ? 0 : (Number(v) || 0) * count(MEAL_KEYS[m]);
       totals[m] += sum;
       rowTotal += sum;
       const cell = tr.querySelector(`[data-sum="${m}"]`);
@@ -330,11 +178,19 @@ function render() {
     name.className = "name";
     name.textContent = item.name;
     tr.append(name);
-    const amounts = item.amounts || [];
-    amounts.forEach((v, m) => {
+    item.amounts.forEach((v, m) => {
       const qty = document.createElement("td");
       qty.className = "qty";
-      qty.textContent = v === "" || v == null ? "" : fmtQty(v);
+      const editor = document.createElement("input");
+      editor.type = "text";
+      editor.inputMode = "decimal";
+      editor.autocomplete = "off";
+      editor.className = "qty-input";
+      editor.dataset.row = String(i);
+      editor.dataset.meal = String(m);
+      editor.setAttribute("aria-label", item.name + " / " + MEALS[m]);
+      editor.value = v === "" ? "" : String(v);
+      qty.append(editor);
       tr.append(qty);
       const sum = document.createElement("td");
       sum.className = "sum";
@@ -349,11 +205,7 @@ function render() {
   recalc();
   const status = state.status === "cancelled" ? " — این حواله ابطال شده است و فقط برای مشاهده باز شده." : state.status === "issued" ? " — حواله ثبت‌شده است؛ ثبت مجدد فقط اختلاف مقادیر را به کارت‌ها اعمال می‌کند." : "";
   const src = state.planSource ? " — " + state.planSource.reason : "";
-  const sourceNote = state.items.length
-    ? faDigits(String(state.items.length)) + " قلم دارای مأخذ برای " + state.meta.day + " فراخوانی شد" + src + "." + status
-    : "برای روز " + state.meta.day + " در برنامه غذایی فصل " + (state.planSource?.season || state.meta.season) + " هیچ مأخذ عددی ثبت نشده است؛ برنامه هفتگی را تکمیل و تأیید کنید.";
-  $("#source-note").textContent = sourceNote;
-  if (!state.items.length) showFlash(sourceNote, "error", 9000);
+  $("#source-note").textContent = state.items.length + " قلم دارای مأخذ برای " + state.meta.day + " فراخوانی شد" + src + "." + status;
   const cancelBtn = $("#cancel-voucher");
   if (cancelBtn) cancelBtn.hidden = !state.archiveId || state.status !== "issued";
   const issueBtn = $("#issue");
@@ -367,6 +219,29 @@ function collectMeta() {
   if (auto && !SEASONS.includes(state.meta.season)) state.meta.season = auto;
   return state.meta;
 }
+
+function startNewVoucher() {
+  collectMeta();
+  state.archiveId = null;
+  state.voucherId = null;
+  state.number = null;
+  state.status = null;
+  state.edits = [];
+  state.issuedAt = null;
+  state.meta.docNumber = "";
+  state.meta.breakfastCount = "";
+  state.meta.lunchCount = "";
+  state.meta.dinnerCount = "";
+  for (const key of ["docNumber", "breakfastCount", "lunchCount", "dinnerCount"]) {
+    const field = document.querySelector(`[data-meta="${key}"]`);
+    if (field) { field.disabled = false; field.readOnly = false; field.value = ""; }
+  }
+  state.items = getRowsFromWeekly();
+  render();
+  save(true);
+  showFlash("فرم حواله جدید آماده شد؛ تعداد نفرات و شماره مدرک را وارد کنید.", "success");
+}
+
 function save(silent = false) {
   collectMeta();
   localStorage.setItem(KEY, JSON.stringify(state));
@@ -379,42 +254,27 @@ function sync() {
   save(true);
 }
 
-function quantityForProductUnit(totalPlanAmount, unit) {
-    const normalized = normalizePersian(String(unit || "")).replace(/[\s‌]/g, "").toLocaleLowerCase("fa");
-  if (["گرم", "g", "gr"].includes(normalized)) return totalPlanAmount;
-  if (["کیلوگرم", "کیلو", "kg"].includes(normalized)) return totalPlanAmount / 1000;
-  if (["تن", "ton"].includes(normalized)) return totalPlanAmount / 1000000;
-  // برنامه غذایی مقادیر را بر مبنای گرم ذخیره می‌کند؛ تبدیل به عدد/بطری/لیتر بدون ضریب مصوب ناامن است.
-  return null;
-}
-
-async function buildVoucherItems(matched) {
-  const { byName, byId } = await buildProductMap();
+function buildVoucherItems(matched) {
+  // matched=false → همه اقلام برای آرشیو؛ matched=true → فقط اقلام دارای کارت برای کسر موجودی
+  const map = buildProductMap();
   const list = [];
   const unmatched = [];
-  const unsupportedUnits = [];
   state.items.forEach((item) => {
     const gramsPerMeal = item.amounts.map((v, m) => (v === "" ? 0 : (Number(v) || 0) * count(MEAL_KEYS[m])));
     const totalGrams = gramsPerMeal.reduce((a, b) => a + b, 0);
     if (totalGrams <= 0) return;
-    const product = matchProduct(item.name, byName, byId);
-    if (!product) {
-      unmatched.push(item.name);
-      if (!matched) list.push({ name: item.name, amounts: [...item.amounts], gramsPerMeal, productId: null, unit: "" });
-      return;
+    // بدون گردکردن — اقلام بسیار ریز (زعفران/سوت) نباید صفر شوند.
+    const kg = totalGrams / 1000;
+    const product = matchProduct(item.name, map);
+    if (matched && !product) return;
+    if (matched && product) {
+      list.push({ productId: product.id, productName: item.name, unit: product.unit || "کیلوگرم", quantity: kg, notes: "خروج طبق حواله روزانه " + state.meta.season + " / " + state.meta.day });
+    } else {
+      list.push({ name: item.name, amounts: [...item.amounts], gramsPerMeal, kg, productId: product ? product.id : null, unit: product ? product.unit : "" });
     }
-    const unit = product.unit || "";
-    const quantity = quantityForProductUnit(totalGrams, unit);
-    if (quantity === null) {
-      unsupportedUnits.push(item.name + " (" + unit + ")");
-      if (!matched) list.push({ name: item.name, amounts: [...item.amounts], gramsPerMeal, productId: product.id, unit });
-      return;
-    }
-    list.push(matched
-      ? { productId: product.id, productName: item.name, unit, quantity, amounts: [...item.amounts], gramsPerMeal, notes: "خروج طبق حواله روزانه " + state.meta.season + " / " + state.meta.day }
-      : { name: item.name, amounts: [...item.amounts], gramsPerMeal, kg: quantity, quantity, productId: product.id, unit });
+    if (!product) unmatched.push(item.name);
   });
-  return { list, unmatched, unsupportedUnits };
+  return { list, unmatched };
 }
 
 async function issue() {
@@ -429,90 +289,80 @@ async function issue() {
   let docNumber = "";
   try { docNumber = normalizeDocumentNumber(meta.docNumber); } catch (e) { showFlash("شماره مدرک: " + e.message, "error"); return; }
   if (!date) { showFlash("تاریخ حواله را وارد کنید.", "error"); return; }
-  const dateParts = digits(date).match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/);
-  try {
-    if (!dateParts || Number(dateParts[2]) < 1 || Number(dateParts[2]) > 12 || Number(dateParts[3]) < 1 || Number(dateParts[3]) > jalaliMonthLength(Number(dateParts[1]), Number(dateParts[2]))) {
-      showFlash("تاریخ شمسی معتبر نیست؛ روز و ماه را از تقویم انتخاب کنید.", "error"); return;
-    }
-  } catch { showFlash("سال واردشده خارج از محدوده تقویم شمسی است.", "error"); return; }
-  if (compareJalaliDates(date, jalaliToday()) === 1) { showFlash("تاریخ حواله نمی‌تواند از تاریخ امروز جلوتر باشد. تاریخ امروز یا یکی از تاریخ‌های گذشته را انتخاب کنید.", "error"); return; }
   if (!String(meta.unit || "").trim()) { showFlash("نام یگان یا قسمت را وارد کنید.", "error"); return; }
   const counts = MEAL_KEYS.map((k) => count(k));
   if (counts.every((c) => c === 0)) { showFlash("تعداد نفرات حداقل یک وعده باید بیشتر از صفر باشد.", "error"); return; }
 
-  // چند حواله مستقل می‌توانند برای یک تاریخ و یک یگان صادر شوند؛ یکتایی شماره مدرک کنترل اصلی است.
+  const archive = readArchive();
+  const duplicateCombo = archive.find((x) => x.id !== state.archiveId && x.status !== "cancelled" && digits(x.meta?.date || x.date || "") === date && String(x.meta?.unit || "").trim() === String(meta.unit).trim());
+  if (duplicateCombo) { showFlash(`برای «${meta.unit}» در تاریخ ${meta.date} قبلاً حواله شماره مدرک ${duplicateCombo.number || "—"} ثبت شده است. برای تغییر، همان حواله را ویرایش کنید یا نام قسمت/تاریخ را تغییر دهید.`, "error"); return; }
+
   const taken = await isDocumentNumberTaken(docNumber, state.archiveId && state.archiveId.startsWith("daily-") ? state.archiveId : null);
   if (taken && !(state.archiveId && state.status === "issued")) { showFlash(`شماره مدرک «${docNumber}» قبلاً در سامانه ثبت شده است. هر شماره مدرک فقط یک‌بار قابل استفاده است؛ شماره پیشنهاد بعدی در جای شماره مدرک نمایش داده می‌شود.`, "error"); return; }
 
-  let matchedBuild = await buildVoucherItems(true);
-  if (matchedBuild.unmatched.length) {
-    // اقلام بدون کارت: به‌جای توقف خاموش، حسابدار نگاشت را یک‌بار تصمیم می‌گیرد.
-    // تا ثبت کامل نگاشت‌ها هیچ موجودی کسر نمی‌شود (انصراف = هیچ).
-    const { byName, byId } = await buildProductMap();
-    const resolved = await openMappingDialog(matchedBuild.unmatched, byName, byId);
-    if (!resolved) {
-      showFlash("حواله ثبت نشد: نگاشت اقلام بدون کارت کامل نشد. هیچ قلمی کسر نشده است.\nاقلام بدون کارت: " + matchedBuild.unmatched.join("، ") + "\nبرای اتصال، نام دقیق کالا در کاتالوگ مرکزی را انتخاب یا کارت جدید بسازید.", "error", 0);
-      return;
-    }
-    matchedBuild = await buildVoucherItems(true);
-    if (matchedBuild.unmatched.length) {
-      showFlash("پس از ثبت نگاشت، هنوز قلم‌هایی بدون کارت دقیق وجود دارد و حواله ثبت نشد (هیچ قلمی کسر نشده):\n" + matchedBuild.unmatched.join("، "), "error", 0);
-      return;
-    }
-  }
-  if (matchedBuild.unsupportedUnits.length) {
-    showFlash("حواله برای جلوگیری از کسر اشتباه ثبت نشد. هیچ قلمی کسر نشده است.\nواحد نیازمند تعریف ضریب تبدیل از گرم: " + matchedBuild.unsupportedUnits.join("، ") + "\nواحد کارت باید گرم، کیلوگرم یا تن باشد؛ واحدهای شمارشی بدون ضریب مصوب قابل تبدیل از گرم نیستند.", "error", 0);
-    return;
-  }
+  const matchedBuild = buildVoucherItems(true);
   if (!matchedBuild.list.length) {
-    showFlash("هیچ قلم قابل ثبت با شناسه و واحد معتبر وجود ندارد؛ هیچ موجودی کسر نشد.", "error", 0);
+    const names = buildVoucherItems(false).list.map((x) => x.name).slice(0, 10).join("، ");
+    showFlash("هیچ قلمی به کارت‌های حسابداری متصل نشد؛ کسر موجودی انجام نمی‌شود.\nاقلام بدون کارت: " + (names || "—") + "\nنام دستی واردشده به هیچ کارت شناخته‌شده‌ای متصل نیست؛ کسر اشتباه از کارت دیگر انجام نمی‌شود.", "error");
     return;
   }
 
-  // کنترل موجودی و ثبت خروجی در یک تراکنش اتمیک داخل IndexedDB انجام می‌شود.
-  // کنترل موازی و غیراتمیک این فرم حذف شده تا موجودی افتتاحیه/گردش‌های ابطال‌شده باعث خطای کاذب نشوند.
+  // پیش‌کش اتمیک موجودی همه اقلام، قبل از هر ثبت — با اعلام دقیق کالا و مقدار کسری.
+  // اگر حتی یک قلم کسری داشته باشد هیچ قلمی ثبت نمی‌شود و شماره مدرک مصرف/رزرو نمی‌شود.
+  const balanceOfProduct = async (pid) => {
+    const ledger = await getTransactionsByProduct(pid);
+    const real = ledger.filter((row) => !row.voided && row.status !== "voided" && !row.demo);
+    let balance = real.reduce((sum, row) => {
+      const amount = Number(row.amount) || 0;
+      return sum + (row.type === "in" ? amount : -amount);
+    }, 0);
+    // مطابق هسته حسابداری: اگر کالا هنوز هیچ گردشی ندارد، موجودی افتتاحیه فهرست اولیه
+    // هنگام نخستین ثبت حواله به‌صورت خودکار ثبت می‌شود و باید در بررسی کسری لحاظ شود.
+    if (!real.length) {
+      const { productCatalog } = await import("../data/productCatalog.js");
+      balance += Number(productCatalog.find((p) => Number(p.id) === Number(pid))?.stock) || 0;
+    }
+    return balance;
+  };
+  const neededByProduct = new Map();
+  matchedBuild.list.forEach((item) => {
+    const pid = Number(item.productId);
+    neededByProduct.set(pid, (neededByProduct.get(pid) || 0) + (Number(item.quantity) || 0));
+  });
+  const shortages = [];
+  for (const [pid, need] of neededByProduct) {
+    const balance = await balanceOfProduct(pid);
+    if (balance < need) {
+      const name = matchedBuild.list.find((x) => Number(x.productId) === pid)?.productName || ("کارت " + pid);
+      shortages.push(`کالا «${name}»: موجودی فعلی ${fmtKgQty(balance)} — موردنیاز ${fmtKgQty(need)} — کسری ${fmtKgQty(need - balance)}`);
+    }
+  }
+  if (shortages.length) {
+    showFlash("ثبت حواله انجام نشد — موجودی کافی نیست و هیچ قلمی کسر نشد:\n" + shortages.join("\n") + "\nپس از اصلاح موجودی یا مقدار، همان حواله با همین شماره مدرک قابل ثبت مجدد است.", "error");
+    return;
+  }
 
   const id = state.archiveId || "daily-" + docNumber;
   let voucherId = state.voucherId || null;
-  const voucherNotes = "حواله روزانه " + state.meta.season + " / " + state.meta.day + " — یگان " + meta.unit + (state.planSource ? " — مأخذ: " + state.planSource.reason : "");
   try {
     if (voucherId && state.status === "issued") {
-      // ویرایش حواله ثبت‌شده: فقط اختلاف گردش‌ها اعمال می‌شود.
+      // ویرایش: فقط اختلاف اعمال می‌شود؛ گردش قبلی با «ویرایش حواله» باطل و گردش جدید ثبت می‌شود.
       await reissueVoucherWithItems(voucherId, matchedBuild.list, {}, "ویرایش حواله روزانه");
-      // بازیابی حالتی که گردش‌ها ثبت شده‌اند اما ثبت شماره مدرک در پرونده مرکزی با خطای موقت روبه‌رو شده است.
-      if (!(await isDocumentNumberTaken(docNumber))) {
-        await registerDocumentNumber({ number: docNumber, date: meta.date, type: "حواله روزانه", unit: meta.unit, refId: id, refUrl: "./pages/daily-voucher.html?archive=" + encodeURIComponent(id) });
-      }
-    } else if (voucherId && state.status === "draft") {
-      // اگر ثبت قبلی به علت کسری/خطای موقت شکست خورده، همان پیش‌نویس با همان شماره اصلاح و دوباره ثبت می‌شود.
-      await updateVoucher(voucherId, { voucherNumber: docNumber, date: meta.date, destination: meta.unit, notes: voucherNotes, items: matchedBuild.list });
-      await issueVoucher(voucherId, {});
-      state.status = "issued";
-      await registerDocumentNumber({ number: docNumber, date: meta.date, type: "حواله روزانه", unit: meta.unit, refId: id, refUrl: "./pages/daily-voucher.html?archive=" + encodeURIComponent(id) });
     } else {
-      const created = await createVoucher({ voucherNumber: docNumber, date: meta.date, destination: meta.unit, notes: voucherNotes, items: matchedBuild.list });
+      const created = await createVoucher({ voucherNumber: docNumber, date: meta.date, destination: meta.unit, notes: "حواله روزانه " + state.meta.season + " / " + state.meta.day + " — یگان " + meta.unit + (state.planSource ? " — مأخذ: " + state.planSource.reason : ""), items: matchedBuild.list });
       voucherId = created;
-      state.voucherId = voucherId;
-      state.status = "draft";
-      save(true);
       await issueVoucher(voucherId, {});
-      state.status = "issued";
-      // شماره مدرک فقط پس از ثبت موفق گردش‌ها در پرونده مرکزی ثبت می‌شود.
+      // شماره مدرک فقط پس از ثبت موفق حواله در پرونده مرکزی ثبت می‌شود تا در شکست ثبت، مصرف‌شده اعلام نشود.
       await registerDocumentNumber({ number: docNumber, date: meta.date, type: "حواله روزانه", unit: meta.unit, refId: id, refUrl: "./pages/daily-voucher.html?archive=" + encodeURIComponent(id) });
     }
   } catch (error) {
     console.error(error);
-    // پیش‌نویس ناموفق حذف/باطل نمی‌شود؛ برای تلاش مجدد با همان شماره نگه داشته می‌شود.
-    if (voucherId) {
-      state.voucherId = voucherId;
-      if (state.status !== "issued") state.status = "draft";
-      save(true);
-    }
-    showFlash("ثبت حواله انجام نشد: " + (error.message || "خطای ناشناخته") + "\nپیش‌نویس و شماره مدرک حفظ شد؛ پس از اصلاح علت خطا، دوباره ثبت را بزنید.\nاین پیام تا زمان بستن باقی می‌ماند.", "error", 0);
+    if (voucherId && state.status !== "issued") { try { await cancelVoucher(voucherId, "ثبت نهایی ناموفق — حذف پیش‌نویس"); } catch {} }
+    showFlash("ثبت حواله انجام نشد: " + (error.message || "خطای ناشناخته") + "\nشماره مدرک «" + docNumber + "» مصرف نشده و برای ثبت مجدد آزاد است.", "error");
     return;
   }
 
-  const detail = await buildVoucherItems(false);
+  const detail = buildVoucherItems(false);
   const record = {
     id,
     number: docNumber,
@@ -541,7 +391,8 @@ async function issue() {
   state.status = "issued";
   state.issuedAt = record.issuedAt;
   save(true);
-  showFlash(`حواله با شماره مدرک ${docNumber} ثبت شد و مقدار هر قلم با واحد همان کارت از موجودی کسر گردید.\nتعداد کارت‌های به‌روزشده: ${faDigits(String(detail.list.filter((x) => x.productId).length))}` + (detail.unmatched.length ? `\nاقلام بدون کارت (کسر نشد): ${detail.unmatched.join("، ")}` : "") + "\nدر حال انتقال به مدیریت حواله‌ها…", "success");
+  const kgTotal = detail.list.reduce((a, b) => a + (Number(b.kg) || 0), 0);
+  showFlash(`حواله با شماره مدرک ${docNumber} ثبت شد و مقدار اقلام از کارت‌های حسابداری کسر گردید.\nمجموع: ${fmtKgQty(kgTotal)} کیلوگرم از ${detail.list.filter((x) => x.productId).length} کارت` + (detail.unmatched.length ? `\nاقلام بدون کارت (کسر نشد): ${detail.unmatched.join("، ")}` : "") + "\nدر حال انتقال به مدیریت حواله‌ها…", "success");
   setTimeout(() => { location.href = "./vouchers.html"; }, 1600);
 }
 
@@ -582,6 +433,13 @@ countInputs.forEach((el, i) => {
   });
 });
 const docNumberInput = $('[data-meta="docNumber"]');
+if (docNumberInput) {
+  docNumberInput.disabled = false;
+  docNumberInput.readOnly = false;
+  docNumberInput.removeAttribute("disabled");
+  docNumberInput.removeAttribute("readonly");
+  docNumberInput.setAttribute("autocomplete", "off");
+}
 if (docNumberInput) attachPersianNumberInput(docNumberInput);
 const dateInput = $('[data-meta="date"]');
 if (dateInput) attachDatePicker(dateInput);
@@ -621,8 +479,10 @@ document.querySelectorAll("[data-meta]").forEach((el) => {
     else save(true);
   });
 });
+$("#new-voucher").onclick = startNewVoucher;
 $("#save").onclick = () => save();
 $("#issue").onclick = issue;
 $("#cancel-voucher").onclick = cancelVoucherFlow;
 $("#print").onclick = () => { save(true); window.print(); };
-if (params.get("day") || params.get("season") || params.get("archive") || !state.items?.length) sync(); else render();
+if (params.get("new") === "1") startNewVoucher();
+else if (params.get("day") || params.get("season") || params.get("archive") || !state.items?.length) sync(); else render();

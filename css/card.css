@@ -43,28 +43,3 @@ dialog#transaction-dialog .field-hint{font-size:11px}
   body:not(.show-registration) .reg-col{display:none!important}
   .ledger-table th,.ledger-table td{border:1px solid #d9e2e9}
 }
-
-
-/* نسخه ۱.۴.۱ — فرم عملیات و چاپ استاندارد */
-@media screen{
-  dialog#transaction-dialog{width:min(980px,96vw);max-width:96vw;max-height:92vh;overflow:auto;box-sizing:border-box}
-  dialog#transaction-dialog .dialog-body{min-width:0!important;width:100%;box-sizing:border-box}
-  dialog#transaction-dialog .form-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 12px}
-  dialog#transaction-dialog .field.full{grid-column:span 2}
-  dialog#transaction-dialog textarea{min-height:54px;max-height:90px}
-}
-@media(max-width:720px){
-  dialog#transaction-dialog{width:96vw;max-width:96vw}
-  dialog#transaction-dialog .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  dialog#transaction-dialog .field.full{grid-column:1/-1}
-}
-@media print{
-  @page{size:A4;margin:8mm}
-  .card-hero{display:flex!important}
-  .card-hero-actions,.print-panel,.no-print{display:none!important}
-  .transactions-panel .panel-head{break-after:avoid}
-  .ledger-table{min-width:0!important;width:100%!important}
-}
-
-.card-panel-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-@media(max-width:720px){.card-panel-actions{width:100%;justify-content:space-between}.card-panel-actions .btn{flex:1}}
