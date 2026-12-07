@@ -1,0 +1,820 @@
+/* ================== CARD PAGE (Optimized) ================== */
+
+/* ================== رنگ‌ها ================== */
+:root {
+  --primary-color: #1e3c72;
+  --secondary-color: #2563eb;
+  --success-color: #10b981;
+  --danger-color: #ef4444;
+  --border-color: #e1e5e9;
+  --text-primary: #1f2937;
+  --text-secondary: #4b5563;
+  --light-bg: #f8fafc;
+}
+
+/* ================== پایه و بدنه ================== */
+body {
+  font-family: Vazirmatn, Tahoma, sans-serif;
+  font-feature-settings: "ss01";
+  margin: 0;
+  padding: 0;
+  background: var(--light-bg);
+  color: var(--text-primary);
+}
+
+/* ================== Container ================== */
+#card-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+  background: #fff;
+  width: 100%;
+  border-radius: 12px;
+}
+
+/* ================== Header ================== */
+.card-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--border-color);
+}
+
+.card-title h1 {
+  margin: 0 0 8px 0;
+  font-size: 24px;
+  color: var(--primary-color);
+}
+
+.product-name {
+  color: var(--secondary-color);
+  font-weight: 600;
+  font-size: 18px;
+  background: #f0f5ff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+.header-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ================== Buttons ================== */
+.action-btn {
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.back-btn {
+  background: linear-gradient(135deg, #4b5563, #6b7280);
+}
+.back-btn:hover {
+  background: linear-gradient(135deg, #374151, #4b5563);
+  transform: translateY(-2px);
+}
+
+.print-btn {
+  background: linear-gradient(135deg, #059669, #10b981);
+}
+.print-btn:hover {
+  background: linear-gradient(135deg, #047857, #059669);
+  transform: translateY(-2px);
+}
+
+.new-btn {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  margin: 20px 0;
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  justify-content: center;
+}
+.new-btn:hover {
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  transform: translateY(-2px);
+}
+
+/* ================== Info Cards ================== */
+.card-info,
+.quick-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.info-item,
+.stat-box {
+  background: #fff;
+  padding: 18px;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--border-color);
+  transition: transform 0.3s;
+}
+
+.info-item:hover,
+.stat-box:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.info-item span {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.stat-box {
+  text-align: center;
+  color: #fff;
+  padding: 16px;
+}
+
+.stat-box .stat-value {
+  font-size: 1.4rem;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+/* Stat colors */
+.stat-box:nth-child(1) {
+  background: linear-gradient(135deg, #2563eb, #1e40af);
+}
+.stat-box:nth-child(2) {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+}
+.stat-box:nth-child(3) {
+  background: linear-gradient(135deg, #f97316, #c2410c);
+}
+.stat-box:nth-child(4) {
+  background: linear-gradient(135deg, #64748b, #334155);
+}
+
+/* ================== Table ================== */
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  margin-bottom: 20px;
+  direction: rtl; /* راست‌چین */
+  font-family: Vazirmatn, Tahoma, sans-serif;
+}
+
+.table-container table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 800px;
+}
+
+.table-container th,
+.table-container td {
+  padding: 14px 18px;
+  text-align: center;
+  font-size: 16px; /* بزرگ‌تر */
+  border-bottom: 1px solid var(--border-color);
+}
+
+.table-container th {
+  background: #34495e;
+  color: white;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.table-container tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* ردیف‌های in/out */
+.row-in td {
+  background: #f0fdf4;
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.row-out td {
+  background: #fff7ed;
+  color: #dc2626;
+  font-weight: 600;
+}
+
+/* دکمه‌ها */
+.edit-btn,
+.delete-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.edit-btn {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #fff;
+}
+
+.delete-btn {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: #fff;
+}
+
+.edit-btn:hover,
+.delete-btn:hover {
+  transform: translateY(-1px);
+}
+
+/* ================== Action Buttons ================== */
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.action-buttons button {
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  font-size: 16px;
+}
+
+.edit-btn {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #fff;
+}
+.edit-btn:hover {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  transform: translateY(-2px);
+}
+
+.delete-btn {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: #fff;
+}
+.delete-btn:hover {
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  transform: translateY(-2px);
+}
+
+/* ================== Forms ================== */
+.transaction-form,
+#transactionForm {
+  background: #fff;
+  border-radius: 12px;
+  margin-top: 20px;
+  padding: 24px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--border-color);
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.transaction-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.transaction-grid .full {
+  grid-column: 1 / -1;
+}
+
+#transactionForm label {
+  font-size: 13px;
+  color: #555;
+  margin-bottom: 6px;
+  display: block;
+}
+
+#transactionForm input,
+#transactionForm select,
+#transactionForm textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 14px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  font-family: inherit;
+}
+
+#transactionForm textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* ================== Modal ================== */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+}
+.modal-box {
+  background: #fff;
+  padding: 24px;
+  border-radius: 12px;
+  min-width: 280px;
+  text-align: center;
+  animation: fadeIn 0.2s ease;
+}
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 20px;
+}
+.btn-confirm {
+  background: #2563eb;
+  color: #fff;
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: none;
+}
+.btn-cancel {
+  background: #e5e7eb;
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: none;
+}
+
+/* ================== Row Status ================== */
+.row-in td {
+  background: #f0fdf4;
+  color: #16a34a;
+  font-weight: 600;
+}
+.row-out td {
+  background: #fff7ed;
+  color: #dc2626;
+  font-weight: 600;
+}
+
+/* ================== Responsive ================== */
+@media (max-width: 768px) {
+  .card-header {
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
+  }
+  .header-buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+  .header-buttons button {
+    width: 100%;
+    justify-content: center;
+  }
+  .card-info,
+  .quick-stats {
+    grid-template-columns: 1fr;
+  }
+  .transaction-grid {
+    grid-template-columns: 1fr;
+  }
+  .form-actions {
+    flex-direction: column;
+  }
+  .form-actions button {
+    width: 100%;
+    justify-content: center;
+  }
+  .table-container {
+    overflow-x: auto;
+  }
+}
+
+/* ================== Print ================== */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .stat-box,
+  .info-item,
+  .table-container,
+  .transaction-form {
+    box-shadow: none;
+    background: #fff !important;
+  }
+  .transactions-table th {
+    background: #f5f5f5 !important;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/* ================== Animations ================== */
+@keyframes fadeIn {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.form-actions {
+  display: flex;
+  justify-content: flex-start;
+  gap: 16px;
+  margin-top: 30px;
+  padding-top: 25px;
+  border-top: 1px solid var(--border-color);
+  background: var(--light-bg);
+  padding: 20px;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-light);
+}
+
+.action-btn {
+  padding: 13px 32px;
+  border: none;
+  border-radius: var(--border-radius);
+  font-family: Vazirmatn, Tahoma, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 140px;
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 0.3px;
+}
+
+/* دکمه ذخیره - سبز حرفه‌ای */
+.action-btn.primary {
+  background: linear-gradient(145deg, var(--success-color) 0%, #0da674 100%);
+  color: white;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+  border: 1px solid #0da674;
+}
+
+.action-btn.primary:hover {
+  background: linear-gradient(145deg, #0da674 0%, #0b9668 100%);
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+  transform: translateY(-2px);
+  color: white;
+}
+
+.action-btn.primary:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+}
+
+/* دکمه ثبت تراکنش جدید - آبی جذاب */
+.action-btn.new-btn {
+  background: linear-gradient(145deg, var(--secondary-color) 0%, #1d4ed8 100%);
+  color: white;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  border: 1px solid #1d4ed8;
+}
+
+.action-btn.new-btn:hover {
+  background: linear-gradient(145deg, #1d4ed8 0%, #1e40af 100%);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+  transform: translateY(-2px);
+  color: white;
+}
+
+.action-btn.new-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+}
+
+/* دکمه انصراف - خاکستری حرفه‌ای */
+.action-btn:not(.primary):not(.new-btn) {
+  background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.action-btn:not(.primary):not(.new-btn):hover {
+  background: linear-gradient(145deg, #f1f5f9 0%, #d1d5db 100%);
+  color: #334155;
+  border-color: #94a3b8;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+}
+
+.action-btn:not(.primary):not(.new-btn):active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* آیکون‌ها */
+.action-btn i {
+  font-size: 15px;
+  transition: transform 0.3s ease;
+}
+
+.action-btn:hover i {
+  transform: translateY(-1px);
+}
+
+.action-btn.primary i,
+.action-btn.new-btn i {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.action-btn:not(.primary):not(.new-btn) i {
+  color: #64748b;
+}
+
+.action-btn:hover i {
+  transform: scale(1.1) translateY(-1px);
+}
+
+/* افکت درخشان روی hover */
+.action-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.2),
+    transparent
+  );
+  transition: left 0.7s ease;
+}
+
+.action-btn:hover::before {
+  left: 100%;
+}
+
+/* افکت کلیک */
+@keyframes ripple {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+.action-btn:focus {
+  outline: none;
+}
+
+/* حالت disabled */
+.action-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.action-btn:disabled:hover {
+  background: inherit !important;
+  color: inherit !important;
+  border-color: inherit !important;
+}
+
+/* ریسپانسیو */
+@media (max-width: 768px) {
+  .form-actions {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .action-btn {
+    width: 100%;
+    padding: 15px;
+    font-size: 16px;
+  }
+
+  .action-btn i {
+    font-size: 16px;
+  }
+}
+
+/* دسترسی‌پذیری - focus styles */
+.action-btn:focus-visible {
+  outline: 3px solid var(--secondary-color);
+  outline-offset: 2px;
+}
+
+.action-btn.primary:focus-visible {
+  outline-color: var(--success-color);
+}
+
+/* افکت loading */
+.action-btn.loading {
+  position: relative;
+  color: transparent !important;
+}
+
+.action-btn.loading::after {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.action-btn:not(.primary):not(.new-btn).loading::after {
+  border: 2px solid rgba(100, 116, 139, 0.3);
+  border-top-color: #475569;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* تفاوت بین دکمه‌های ویرایش و حذف در جدول */
+.edit-btn,
+.delete-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-family: Vazirmatn, Tahoma, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin: 0 3px;
+}
+
+.edit-btn {
+  background: linear-gradient(145deg, #3b82f6 0%, #1d4ed8 100%);
+  color: white;
+  border: 1px solid #3b82f6;
+}
+
+.edit-btn:hover {
+  background: linear-gradient(145deg, #1d4ed8 0%, #1e40af 100%);
+  transform: translateY(-1px);
+}
+
+.delete-btn {
+  background: linear-gradient(145deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+  border: 1px solid #ef4444;
+}
+
+.delete-btn:hover {
+  background: linear-gradient(145deg, #dc2626 0%, #b91c1c 100%);
+  transform: translateY(-1px);
+}
+/* رنگ‌بندی اعداد دریافتی و واگذاری */
+.in-amount {
+  color: #10b981 !important;
+  font-weight: 600;
+}
+
+.out-amount {
+  color: #ef4444 !important;
+  font-weight: 600;
+}
+
+/* استایل فرم یک ردیفی کامل */
+.single-row-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  background: #f9fafb;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.single-row-form .form-group {
+  flex: 1;
+}
+
+.single-row-form label {
+  display: none;
+}
+
+.single-row-form input,
+.single-row-form select,
+.single-row-form textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-family: Vazirmatn, sans-serif;
+  box-sizing: border-box;
+  height: 38px;
+}
+
+.single-row-form input:focus,
+.single-row-form select:focus,
+.single-row-form textarea:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+}
+
+.single-row-form textarea {
+  resize: none;
+  height: 38px;
+  line-height: 1.4;
+}
+
+.single-row-form input::placeholder,
+.single-row-form textarea::placeholder {
+  color: #9ca3af;
+  font-size: 0.85rem;
+}
+
+.single-row-form .form-actions {
+  display: flex;
+  gap: 6px;
+  height: 38px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.single-row-form .form-actions .action-btn {
+  height: 38px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  min-width: 70px;
+}
+
+/* دکمه ثبت تراکنش جدید */
+#newTransactionBtn {
+  margin-bottom: 10px;
+}
+
+/* تنظیم برای موبایل */
+@media (max-width: 1200px) {
+  .single-row-form {
+    flex-wrap: wrap;
+  }
+
+  .single-row-form .form-group {
+    flex: 1 0 calc(33.333% - 8px);
+    margin-bottom: 8px;
+  }
+
+  .single-row-form .form-actions {
+    flex: 1 0 100%;
+    justify-content: flex-start;
+    margin-top: 5px;
+  }
+}

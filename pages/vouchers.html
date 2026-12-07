@@ -1,0 +1,27 @@
+<!doctype html><html lang="fa" dir="rtl"><head>
+<link rel="icon" href="../favicon.ico"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مدیریت حواله‌های روزانه</title><link rel="stylesheet" href="../css/premium.css"><style>body{background:#f3f6fa}.shell{max-width:1450px;margin:26px auto;padding:0 18px}.hero{background:linear-gradient(120deg,#102b46,#176b65);color:#fff;border-radius:20px;padding:24px 28px;display:flex;justify-content:space-between;align-items:center;gap:18px}.hero h2{margin:0 0 7px}.hero p{margin:0;color:#dce9ee}.actions{display:flex;gap:10px;flex-wrap:wrap}.actions a{padding:11px 16px;border-radius:10px;text-decoration:none;font-weight:700;background:#fff;color:#155d59}.actions a.alt{background:#ffffff20;color:#fff;border:1px solid #ffffff55}.month{background:#eaf1f5;padding:10px 14px;font-weight:800}
+.layout{display:grid;grid-template-columns:1fr 240px;gap:18px;margin-top:20px;align-items:start}.layout>*{min-width:0}.panel{min-width:0}
+.month-sidebar{background:#fff;border:1px solid #d7dfe7;border-radius:16px;padding:16px;position:sticky;top:16px}
+.month-sidebar h3{margin:0 0 12px;font-size:14px;color:#155d59}
+.month-chip{display:flex;justify-content:space-between;align-items:center;width:100%;border:1px solid #d7dfe7;background:#f7fafc;border-radius:10px;padding:9px 12px;margin-bottom:7px;cursor:pointer;font:inherit;font-size:13px;transition:all .15s ease}
+.month-chip:hover{background:#eef4f7;border-color:#9fb4c4}
+.month-chip.active{background:#155d59;color:#fff;border-color:#155d59}
+.month-chip b{font-size:12px}
+.month-note{font-size:10px;color:#7b8b99;margin:-4px 0 8px;padding-right:8px}
+.status-pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700}
+.st-issued{background:#e2f4ee;color:#147d68}
+.st-cancelled{background:#fbeaea;color:#b02a2a}
+.st-draft{background:#fff4dd;color:#a76b18}
+.plan-src{font-size:10px;color:#64788c;margin-top:3px}
+#list-heading{font-size:13px;color:#42566a;font-weight:700}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.month-sidebar{position:static}}.vlink{color:#175e59;text-decoration:none;font-weight:700}.vlink:hover{text-decoration:underline}@media(max-width:700px){.hero{display:block}.actions{margin-top:16px}}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="../index.html"><div class="brand-mark">✦</div><div><h1>سامانه حسابداری سررشته‌داری</h1><p>مدیریت حواله‌های روزانه</p></div></a><div class="top-actions"><a class="top-link" href="../index.html">داشبورد</a><a class="top-link" href="./cards-list.html">کارت‌ها</a><a class="top-link" href="./weekly-plan.html">برنامه هفتگی</a></div></div></header><main class="shell">
+
+  <section class="page-intro">
+    <div class="page-intro-media"><img src="../assets/img/pages/operations.webp" alt="مدیریت حواله‌ها" loading="lazy" decoding="async"></div>
+    <div class="page-intro-body">
+      <h2>مدیریت حواله‌ها</h2>
+      <p>فهرست همه حواله‌های صادرشده با وضعیت دقیق هر سند؛ مشاهده، پیگیری و ورود به جزئیات هر حواله بدون ریسک کسر مجدد موجودی.</p>
+    </div>
+  </section>
+<section class="hero"><div><h2>مدیریت حواله خواربار روزانه</h2><p>یک حواله شامل صبحانه، ناهار و شام؛ مأخذها از برنامه هفتگی فراخوانی می‌شوند.</p></div><div class="actions"><a href="./daily-voucher.html?new=1">＋ افزودن حواله جدید</a><a class="alt" href="./weekly-plan.html">برنامه غذایی هفتگی</a><a class="alt" href="./daily-voucher-archive.html">آرشیو همه حواله‌ها</a><a class="alt" href="./document-numbers.html">شماره مدرک</a></div></section><div class="layout"><section class="panel" style="margin-top:0"><div class="panel-head"><div><h2 class="panel-title">حواله‌های ثبت‌شده</h2><p class="panel-subtitle" id="list-heading">حواله‌های ماه جاری و یک ماه اخیر</p><p class="panel-subtitle">برای مشاهده یا ویرایش روی شماره یا تاریخ حواله کلیک کنید.</p></div><span id="voucher-count" class="panel-subtitle"></span></div><div class="table-scroll"><table class="ledger-table"><thead><tr><th>شماره حواله</th><th>تاریخ شمسی</th><th>فصل</th><th>روز</th><th>تعداد اقلام</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="daily-archive-list"></tbody></table></div></section>
+<aside class="month-sidebar" id="month-sidebar" aria-label="آرشیو ماهانه حواله‌ها"></aside></div></main><script type="module" src="../js/documents/vouchers.js"></script><script type="module" src="../js/components/sidebar.js"></script></body></html>

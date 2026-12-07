@@ -1,0 +1,1248 @@
+﻿// pages/cards-list.html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>لیست کامل کارت‌های حسابداری</title>
+    <link rel="stylesheet" href="../css/main.css" />
+    <link rel="stylesheet" href="../css/cards-list.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <header class="main-header">
+      <div class="header-container">
+        <a
+          href="../index.html"
+          class="logo-section"
+          style="text-decoration: none; color: inherit"
+        >
+          <div class="logo-icon">
+            <i class="fas fa-calculator"></i>
+          </div>
+          <div class="logo-text">
+            <h1>لیست کامل کارت‌های حسابداری</h1>
+            <p class="tagline">۷۰ قلم کالا • مشاهده سریع</p>
+          </div>
+        </a>
+        <div class="header-actions">
+          <div class="current-date" id="current-date">
+            <i class="fas fa-calendar-alt"></i>
+            <span id="date-display">در حال بارگذاری...</span>
+          </div>
+          <a href="../index.html" class="login-btn">
+            <i class="fas fa-arrow-right"></i>
+            <span>بازگشت به صفحه اصلی</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="search-container">
+        <div class="search-box">
+          <input
+            type="text"
+            id="search-cards"
+            placeholder="جستجوی کارت بر اساس نام، دسته یا کد..."
+            class="search-field"
+          />
+          <i class="fas fa-search search-icon"></i>
+          <button
+            class="clear-search"
+            id="clear-cards-search"
+            style="display: none"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="search-hint">
+          <i class="fas fa-info-circle"></i>
+          <span
+            >برای مشاهده جزئیات کامل، روی هر کارت کلیک کنید (کلیک چپ: باز کردن
+            در صفحه جدید)</span
+          >
+        </div>
+      </div>
+
+      <section class="products-section">
+        <div class="section-header">
+          <h2>
+            <i class="fas fa-list-ol"></i>
+            لیست کامل ۷۰ کارت حسابداری
+            <span class="badge" id="visible-cards-count">70</span>
+          </h2>
+          <div class="view-controls">
+            <div class="page-size-control">
+              <label for="pageSize">تعداد نمایش:</label>
+              <select id="pageSize">
+                <option value="20">۲۰ کارت</option>
+                <option value="30">۳۰ کارت</option>
+                <option value="50">۵۰ کارت</option>
+                <option value="70" selected>همه (۷۰ کارت)</option>
+              </select>
+            </div>
+            <button id="toggle-view" class="view-btn active">
+              <i class="fas fa-th-large"></i>
+              <span>نمایش کارتی</span>
+            </button>
+            <button id="table-view" class="view-btn">
+              <i class="fas fa-table"></i>
+              <span>نمایش جدولی</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- نمایش کارت‌ها -->
+        <div id="cards-list-container" class="cards-list-view"></div>
+
+        <!-- نمایش کارت‌ها در حالت جدول -->
+        <div id="cards-table-container" style="display: none">
+          <table class="cards-table">
+            <thead>
+              <tr>
+                <th>شماره ترتیب</th>
+                <th>نام کالا</th>
+                <th>دسته‌بندی</th>
+                <th>واحد</th>
+                <th>موجودی فعلی</th>
+                <th>آخرین به‌روزرسانی</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="cards-table-body"></tbody>
+          </table>
+        </div>
+
+        <!-- صفحه‌بندی -->
+        <div class="pagination" id="pagination">
+          <!-- دکمه‌های صفحه‌بندی اینجا ایجاد می‌شوند -->
+        </div>
+
+        <div
+          class="summary-stats"
+          style="
+            margin-top: 30px;
+            background: var(--light-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+          "
+        >
+          <h3 style="margin-bottom: 15px; color: var(--primary-color)">
+            <i class="fas fa-chart-bar"></i> آمار کلی
+          </h3>
+          <div class="products-stats">
+            <div class="stat-card">
+              <i class="fas fa-boxes"></i>
+              <div class="stat-info">
+                <span class="stat-value" id="total-products">70</span>
+                <span class="stat-label">کل کالاها</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <i class="fas fa-layer-group"></i>
+              <div class="stat-info">
+                <span class="stat-value" id="total-categories">8</span>
+                <span class="stat-label">دسته‌بندی</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <i class="fas fa-warehouse"></i>
+              <div class="stat-info">
+                <span class="stat-value" id="total-stock">0</span>
+                <span class="stat-label">مجموع موجودی</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <i class="fas fa-history"></i>
+              <div class="stat-info">
+                <span class="stat-value" id="last-updated">-</span>
+                <span class="stat-label">آخرین بروزرسانی</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      // ==================== راهنمای آدرس‌دهی ====================
+      // مشکل: لیست کارت‌ها به ترتیب الفبایی نشان داده می‌شود اما فایل‌های کارت
+      // به ترتیب قدیمی نام‌گذاری شده‌اند. برای مثال:
+      // - آب معدنی (شماره ۱ الفبایی) → فایل: 52.html
+      // - برنج ایرانی (شماره ۲ الفبایی) → فایل: 1.html
+      //
+      // راه‌حل: ایجاد مپ (نقشه) برای تطبیق نام کالا با نام فایل واقعی
+      // ========================================================
+
+      // ==================== توابع کمکی ====================
+
+      // تبدیل اعداد انگلیسی به فارسی
+      function toFa(n) {
+        return n.toString().replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+      }
+
+      // تاریخ امروز به صورت کوتاه (14۰۴/۰۹/۲۹)
+      function getTodayDate() {
+        const today = new Date();
+        return today.toLocaleDateString("fa-IR", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        });
+      }
+
+      // تاریخ امروز به صورت کامل
+      function getFullTodayDate() {
+        const today = new Date();
+        return today.toLocaleDateString("fa-IR", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+      }
+
+      // ==================== نقشه‌گذاری نام کالا به نام فایل ====================
+      // این مپ برای تطبیق نام کالا (به ترتیب الفبایی) با نام فایل واقعی است
+      const PRODUCT_FILE_MAP = {
+        // نام کالا (همان‌طور که در لیست هست): نام فایل واقعی
+        "آب معدنی": "52.html",
+        "آبمیوه طبیعی": "50.html",
+        "آرد سفید": "12.html",
+        "آرد سبوس‌دار": "13.html",
+        بادمجان: "38.html",
+        "برنج ایرانی درجه یک": "1.html",
+        "برنج هندی": "2.html",
+        "بلغور گندم": "11.html",
+        پنیر: "25.html",
+        پرتقال: "40.html",
+        "تخم مرغ": "24.html",
+        "چای سیاه": "46.html",
+        "حلوا ارده": "69.html",
+        خربزه: "45.html",
+        خیار: "30.html",
+        خیارشور: "66.html",
+        دارچین: "57.html",
+        ذرت: "9.html",
+        دوغ: "49.html",
+        "روغن زیتون": "18.html",
+        "روغن سرخ کردنی": "17.html",
+        "روغن کنجد": "19.html",
+        "روغن مایع آفتابگردان": "15.html",
+        "روغن مایع ذرت": "16.html",
+        زعفران: "58.html",
+        زردچوبه: "55.html",
+        "زیتون پرورده": "68.html",
+        "سس کچاپ": "65.html",
+        "سس مایونز": "64.html",
+        سیر: "36.html",
+        سیب: "39.html",
+        "سیب زمینی": "27.html",
+        "شکر سفید": "54.html",
+        شوید: "35.html",
+        "شیر پاستوریزه": "48.html",
+        "عسل طبیعی": "70.html",
+        عدس: "3.html",
+        "فلفل دلمه‌ای": "37.html",
+        "فلفل سیاه": "56.html",
+        قهوه: "47.html",
+        کاهو: "32.html",
+        "کنسرو لوبیا": "61.html",
+        "کنسرو ماهی تن": "62.html",
+        "کره حیوانی": "20.html",
+        گلپر: "60.html",
+        "گوجه فرنگی": "29.html",
+        "گوشت گوسفندی": "21.html",
+        "گوشت مرغ": "22.html",
+        "لوبیا چیتی": "5.html",
+        "لوبیا سفید": "8.html",
+        "لوبیا قرمز": "4.html",
+        ماش: "6.html",
+        "ماهی منجمد": "23.html",
+        ماست: "26.html",
+        موز: "41.html",
+        نارنگی: "42.html",
+        نخود: "7.html",
+        "نخود فرنگی": "14.html",
+        "نمک طعام": "53.html",
+        نوشابه: "51.html",
+        هندوانه: "44.html",
+        هل: "59.html",
+        هویج: "31.html",
+        پیاز: "28.html",
+        جعفری: "33.html",
+        جو: "10.html",
+        تره: "34.html",
+        "ترشی مخلوط": "67.html",
+        انگور: "43.html",
+        "رب گوجه فرنگی": "63.html",
+      };
+
+      // تابع برای یافتن نام فایل بر اساس نام کالا
+      function getProductFileName(productName) {
+        return PRODUCT_FILE_MAP[productName] || "1.html"; // پیش‌فرض
+      }
+
+      // داده‌های اصلی ۷۰ کارت
+      const allProductsRaw = [
+        // غلات و حبوبات (1-14)
+        {
+          id: 1,
+          name: "برنج ایرانی درجه یک",
+          category: "غلات",
+          unit: "کیلوگرم",
+          stock: 150,
+          icon: "fas fa-wheat-awn",
+        },
+        {
+          id: 2,
+          name: "برنج هندی",
+          category: "غلات",
+          unit: "کیلوگرم",
+          stock: 100,
+          icon: "fas fa-wheat-awn",
+        },
+        {
+          id: 3,
+          name: "عدس",
+          category: "حبوبات",
+          unit: "کیلوگرم",
+          stock: 80,
+          icon: "fas fa-seedling",
+        },
+        {
+          id: 4,
+          name: "لوبیا قرمز",
+          category: "حبوبات",
+          unit: "کیلوگرم",
+          stock: 60,
+          icon: "fas fa-seedling",
+        },
+        {
+          id: 5,
+          name: "لوبیا چیتی",
+          category: "حبوبات",
+          unit: "کیلوگرم",
+          stock: 75,
+          icon: "fas fa-seedling",
+        },
+        {
+          id: 6,
+          name: "ماش",
+          category: "حبوبات",
+          unit: "کیلوگرم",
+          stock: 50,
+          icon: "fas fa-seedling",
+        },
+        {
+          id: 7,
+          name: "نخود",
+          category: "حبوبات",
+          unit: "کیلوگرم",
+          stock: 90,
+          icon: "fas fa-seedling",
+        },
+        {
+          id: 8,
+          name: "لوبیا سفید",
+          category: "حبوبات",
+          unit: "کیلوگرم",
+          stock: 40,
+          icon: "fas fa-seedling",
+        },
+        {
+          id: 9,
+          name: "ذرت",
+          category: "غلات",
+          unit: "کیلوگرم",
+          stock: 30,
+          icon: "fas fa-wheat-awn",
+        },
+        {
+          id: 10,
+          name: "جو",
+          category: "غلات",
+          unit: "کیلوگرم",
+          stock: 45,
+          icon: "fas fa-wheat-awn",
+        },
+        {
+          id: 11,
+          name: "بلغور گندم",
+          category: "غلات",
+          unit: "کیلوگرم",
+          stock: 55,
+          icon: "fas fa-wheat-awn",
+        },
+        {
+          id: 12,
+          name: "آرد سفید",
+          category: "غلات",
+          unit: "کیلوگرم",
+          stock: 120,
+          icon: "fas fa-wheat-awn",
+        },
+        {
+          id: 13,
+          name: "آرد سبوس‌دار",
+          category: "غلات",
+          unit: "کیلوگرم",
+          stock: 70,
+          icon: "fas fa-wheat-awn",
+        },
+        {
+          id: 14,
+          name: "نخود فرنگی",
+          category: "حبوبات",
+          unit: "کیلوگرم",
+          stock: 35,
+          icon: "fas fa-seedling",
+        },
+
+        // روغن و چربی (15-20)
+        {
+          id: 15,
+          name: "روغن مایع آفتابگردان",
+          category: "روغن",
+          unit: "لیتر",
+          stock: 45,
+          icon: "fas fa-oil-can",
+        },
+        {
+          id: 16,
+          name: "روغن مایع ذرت",
+          category: "روغن",
+          unit: "لیتر",
+          stock: 30,
+          icon: "fas fa-oil-can",
+        },
+        {
+          id: 17,
+          name: "روغن سرخ کردنی",
+          category: "روغن",
+          unit: "لیتر",
+          stock: 25,
+          icon: "fas fa-oil-can",
+        },
+        {
+          id: 18,
+          name: "روغن زیتون",
+          category: "روغن",
+          unit: "لیتر",
+          stock: 15,
+          icon: "fas fa-oil-can",
+        },
+        {
+          id: 19,
+          name: "روغن کنجد",
+          category: "روغن",
+          unit: "لیتر",
+          stock: 10,
+          icon: "fas fa-oil-can",
+        },
+        {
+          id: 20,
+          name: "کره حیوانی",
+          category: "چربی",
+          unit: "کیلوگرم",
+          stock: 8,
+          icon: "fas fa-cube",
+        },
+
+        // پروتئین (21-26)
+        {
+          id: 21,
+          name: "گوشت گوسفندی",
+          category: "پروتئین",
+          unit: "کیلوگرم",
+          stock: 50,
+          icon: "fas fa-drumstick-bite",
+        },
+        {
+          id: 22,
+          name: "گوشت مرغ",
+          category: "پروتئین",
+          unit: "کیلوگرم",
+          stock: 60,
+          icon: "fas fa-drumstick-bite",
+        },
+        {
+          id: 23,
+          name: "ماهی منجمد",
+          category: "پروتئین",
+          unit: "کیلوگرم",
+          stock: 30,
+          icon: "fas fa-fish",
+        },
+        {
+          id: 24,
+          name: "تخم مرغ",
+          category: "پروتئین",
+          unit: "عدد",
+          stock: 500,
+          icon: "fas fa-egg",
+        },
+        {
+          id: 25,
+          name: "پنیر",
+          category: "لبنیات",
+          unit: "کیلوگرم",
+          stock: 25,
+          icon: "fas fa-cheese",
+        },
+        {
+          id: 26,
+          name: "ماست",
+          category: "لبنیات",
+          unit: "کیلوگرم",
+          stock: 40,
+          icon: "fas fa-cheese",
+        },
+
+        // سبزیجات (27-38)
+        {
+          id: 27,
+          name: "سیب زمینی",
+          category: "سبزیجات",
+          unit: "کیلوگرم",
+          stock: 200,
+          icon: "fas fa-carrot",
+        },
+        {
+          id: 28,
+          name: "پیاز",
+          category: "سبزیجات",
+          unit: "کیلوگرم",
+          stock: 150,
+          icon: "fas fa-carrot",
+        },
+        {
+          id: 29,
+          name: "گوجه فرنگی",
+          category: "سبزیجات",
+          unit: "کیلوگرم",
+          stock: 80,
+          icon: "fas fa-carrot",
+        },
+        {
+          id: 30,
+          name: "خیار",
+          category: "سبزیجات",
+          unit: "کیلوگرم",
+          stock: 60,
+          icon: "fas fa-carrot",
+        },
+        {
+          id: 31,
+          name: "هویج",
+          category: "سبزیجات",
+          unit: "کیلوگرم",
+          stock: 45,
+          icon: "fas fa-carrot",
+        },
+        {
+          id: 32,
+          name: "کاهو",
+          category: "سبزیجات",
+          unit: "کیلوگرم",
+          stock: 30,
+          icon: "fas fa-leaf",
+        },
+        {
+          id: 33,
+          name: "جعفری",
+          category: "سبزیجات",
+          unit: "کیلوگرم",
+          stock: 15,
+          icon: "fas fa-leaf",
+        },
+        {
+          id: 34,
+          name: "تره",
+          category: "سبزیجات",
+          unit: "کیلوگرم",
+          stock: 12,
+          icon: "fas fa-leaf",
+        },
+        {
+          id: 35,
+          name: "شوید",
+          category: "سبزیجات",
+          unit: "کیلوگرم",
+          stock: 10,
+          icon: "fas fa-leaf",
+        },
+        {
+          id: 36,
+          name: "سیر",
+          category: "سبزیجات",
+          unit: "کیلوگرم",
+          stock: 25,
+          icon: "fas fa-carrot",
+        },
+        {
+          id: 37,
+          name: "فلفل دلمه‌ای",
+          category: "سبزیجات",
+          unit: "کیلوگرم",
+          stock: 18,
+          icon: "fas fa-pepper-hot",
+        },
+        {
+          id: 38,
+          name: "بادمجان",
+          category: "سبزیجات",
+          unit: "کیلوگرم",
+          stock: 20,
+          icon: "fas fa-carrot",
+        },
+
+        // میوه‌ها (39-45)
+        {
+          id: 39,
+          name: "سیب",
+          category: "میوه",
+          unit: "کیلوگرم",
+          stock: 60,
+          icon: "fas fa-apple-alt",
+        },
+        {
+          id: 40,
+          name: "پرتقال",
+          category: "میوه",
+          unit: "کیلوگرم",
+          stock: 55,
+          icon: "fas fa-apple-alt",
+        },
+        {
+          id: 41,
+          name: "موز",
+          category: "میوه",
+          unit: "کیلوگرم",
+          stock: 40,
+          icon: "fas fa-apple-alt",
+        },
+        {
+          id: 42,
+          name: "نارنگی",
+          category: "میوه",
+          unit: "کیلوگرم",
+          stock: 35,
+          icon: "fas fa-apple-alt",
+        },
+        {
+          id: 43,
+          name: "انگور",
+          category: "میوه",
+          unit: "کیلوگرم",
+          stock: 25,
+          icon: "fas fa-grapes",
+        },
+        {
+          id: 44,
+          name: "هندوانه",
+          category: "میوه",
+          unit: "عدد",
+          stock: 15,
+          icon: "fas fa-watermelon",
+        },
+        {
+          id: 45,
+          name: "خربزه",
+          category: "میوه",
+          unit: "عدد",
+          stock: 12,
+          icon: "fas fa-watermelon",
+        },
+
+        // نوشیدنی‌ها (46-52)
+        {
+          id: 46,
+          name: "چای سیاه",
+          category: "نوشیدنی",
+          unit: "کیلوگرم",
+          stock: 25,
+          icon: "fas fa-mug-hot",
+        },
+        {
+          id: 47,
+          name: "قهوه",
+          category: "نوشیدنی",
+          unit: "کیلوگرم",
+          stock: 8,
+          icon: "fas fa-coffee",
+        },
+        {
+          id: 48,
+          name: "شیر پاستوریزه",
+          category: "نوشیدنی",
+          unit: "لیتر",
+          stock: 40,
+          icon: "fas fa-wine-bottle",
+        },
+        {
+          id: 49,
+          name: "دوغ",
+          category: "نوشیدنی",
+          unit: "لیتر",
+          stock: 30,
+          icon: "fas fa-wine-bottle",
+        },
+        {
+          id: 50,
+          name: "آبمیوه طبیعی",
+          category: "نوشیدنی",
+          unit: "لیتر",
+          stock: 20,
+          icon: "fas fa-wine-glass-alt",
+        },
+        {
+          id: 51,
+          name: "نوشابه",
+          category: "نوشیدنی",
+          unit: "بطری",
+          stock: 50,
+          icon: "fas fa-wine-bottle",
+        },
+        {
+          id: 52,
+          name: "آب معدنی",
+          category: "نوشیدنی",
+          unit: "بطری",
+          stock: 100,
+          icon: "fas fa-wine-bottle",
+        },
+
+        // ادویه و چاشنی (53-60)
+        {
+          id: 53,
+          name: "نمک طعام",
+          category: "ادویه",
+          unit: "کیلوگرم",
+          stock: 20,
+          icon: "fas fa-mortar-pestle",
+        },
+        {
+          id: 54,
+          name: "شکر سفید",
+          category: "ادویه",
+          unit: "کیلوگرم",
+          stock: 35,
+          icon: "fas fa-mortar-pestle",
+        },
+        {
+          id: 55,
+          name: "زردچوبه",
+          category: "ادویه",
+          unit: "کیلوگرم",
+          stock: 8,
+          icon: "fas fa-mortar-pestle",
+        },
+        {
+          id: 56,
+          name: "فلفل سیاه",
+          category: "ادویه",
+          unit: "کیلوگرم",
+          stock: 6,
+          icon: "fas fa-mortar-pestle",
+        },
+        {
+          id: 57,
+          name: "دارچین",
+          category: "ادویه",
+          unit: "کیلوگرم",
+          stock: 4,
+          icon: "fas fa-mortar-pestle",
+        },
+        {
+          id: 58,
+          name: "زعفران",
+          category: "ادویه",
+          unit: "گرم",
+          stock: 200,
+          icon: "fas fa-mortar-pestle",
+        },
+        {
+          id: 59,
+          name: "هل",
+          category: "ادویه",
+          unit: "کیلوگرم",
+          stock: 3,
+          icon: "fas fa-mortar-pestle",
+        },
+        {
+          id: 60,
+          name: "گلپر",
+          category: "ادویه",
+          unit: "کیلوگرم",
+          stock: 2,
+          icon: "fas fa-mortar-pestle",
+        },
+
+        // کنسرو و مواد آماده (61-70)
+        {
+          id: 61,
+          name: "کنسرو لوبیا",
+          category: "کنسرو",
+          unit: "قوطی",
+          stock: 50,
+          icon: "fas fa-can",
+        },
+        {
+          id: 62,
+          name: "کنسرو ماهی تن",
+          category: "کنسرو",
+          unit: "قوطی",
+          stock: 40,
+          icon: "fas fa-can",
+        },
+        {
+          id: 63,
+          name: "رب گوجه فرنگی",
+          category: "مواد آماده",
+          unit: "کیلوگرم",
+          stock: 25,
+          icon: "fas fa-jar",
+        },
+        {
+          id: 64,
+          name: "سس مایونز",
+          category: "مواد آماده",
+          unit: "کیلوگرم",
+          stock: 15,
+          icon: "fas fa-jar",
+        },
+        {
+          id: 65,
+          name: "سس کچاپ",
+          category: "مواد آماده",
+          unit: "کیلوگرم",
+          stock: 12,
+          icon: "fas fa-jar",
+        },
+        {
+          id: 66,
+          name: "خیارشور",
+          category: "مواد آماده",
+          unit: "کیلوگرم",
+          stock: 10,
+          icon: "fas fa-jar",
+        },
+        {
+          id: 67,
+          name: "ترشی مخلوط",
+          category: "مواد آماده",
+          unit: "کیلوگرم",
+          stock: 8,
+          icon: "fas fa-jar",
+        },
+        {
+          id: 68,
+          name: "زیتون پرورده",
+          category: "مواد آماده",
+          unit: "کیلوگرم",
+          stock: 6,
+          icon: "fas fa-jar",
+        },
+        {
+          id: 69,
+          name: "حلوا ارده",
+          category: "مواد آماده",
+          unit: "کیلوگرم",
+          stock: 5,
+          icon: "fas fa-bread-slice",
+        },
+        {
+          id: 70,
+          name: "عسل طبیعی",
+          category: "مواد آماده",
+          unit: "کیلوگرم",
+          stock: 4,
+          icon: "fas fa-honey-pot",
+        },
+      ];
+
+      // ==================== پردازش داده‌ها ====================
+
+      // 1. مرتب‌سازی بر اساس نام فارسی
+      const sortedProducts = [...allProductsRaw].sort((a, b) => {
+        return a.name.localeCompare(b.name, "fa-IR");
+      });
+
+      // 2. اضافه کردن شماره ترتیب و تاریخ امروز
+      const allProducts = sortedProducts.map((product, index) => {
+        return {
+          ...product,
+          orderNumber: index + 1, // شماره ترتیب الفبایی (1-70)
+          lastUpdate: getTodayDate(), // تاریخ امروز
+          fileName: getProductFileName(product.name), // نام فایل واقعی
+        };
+      });
+
+      // ==================== متغیرهای اصلی ====================
+      let filteredProducts = [...allProducts];
+      let itemsPerPage = 70;
+      let currentPage = 1;
+      let totalPages = 1;
+
+      function getStockClass(stock, unit) {
+        if (unit === "عدد" || unit === "بطری" || unit === "قوطی") {
+          if (stock < 10) return "stock-very-low";
+          if (stock < 25) return "stock-low";
+          return "stock-good";
+        } else if (unit === "کیلوگرم" || unit === "لیتر") {
+          if (stock < 10) return "stock-very-low";
+          if (stock < 30) return "stock-low";
+          return "stock-good";
+        } else if (unit === "گرم") {
+          if (stock < 100) return "stock-very-low";
+          if (stock < 300) return "stock-low";
+          return "stock-good";
+        }
+        return "stock-good";
+      }
+
+      function renderCards() {
+        const listContainer = document.getElementById("cards-list-container");
+        const tableBody = document.getElementById("cards-table-body");
+
+        // محاسبه صفحات
+        totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+        if (currentPage > totalPages && totalPages > 0) {
+          currentPage = totalPages;
+        }
+
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        const pageProducts = filteredProducts.slice(startIndex, endIndex);
+
+        listContainer.innerHTML = "";
+        tableBody.innerHTML = "";
+
+        if (pageProducts.length === 0) {
+          listContainer.innerHTML = `
+                    <div class="no-results">
+                        <i class="fas fa-search"></i>
+                        <p>هیچ کالایی با مشخصات جستجو یافت نشد.</p>
+                    </div>
+                `;
+          return;
+        }
+
+        pageProducts.forEach((product) => {
+          const stockClass = getStockClass(product.stock, product.unit);
+
+          // کارت نمایش
+          const card = document.createElement("div");
+          card.className = "card-list-item";
+          card.innerHTML = `
+                    <div class="card-header">
+                        <span class="card-id">${toFa(
+                          product.orderNumber
+                        )}</span>
+                        <i class="${
+                          product.icon
+                        }" style="color: var(--secondary-color); font-size: 1.5rem;"></i>
+                    </div>
+                    <div class="card-title">${product.name}</div>
+                    <span class="card-category">${product.category}</span>
+                    <div class="card-details">
+                        <div class="detail-item">
+                            <span class="detail-label">موجودی</span>
+                            <span class="detail-value ${stockClass}">${toFa(
+            product.stock
+          )}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">واحد</span>
+                            <span class="detail-value">${product.unit}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">آخرین تغییر</span>
+                            <span class="detail-value">${
+                              product.lastUpdate
+                            }</span>
+                        </div>
+                    </div>
+                `;
+
+          // ⭐ اصلاح مهم: استفاده از نام فایل واقعی به جای product.id
+          card.addEventListener("click", () => {
+            const fileName = product.fileName; // از نقشه استفاده می‌کند
+            window.open(`../cards/${fileName}`, "_blank");
+          });
+
+          listContainer.appendChild(card);
+
+          // ردیف جدول
+          const row = document.createElement("tr");
+          row.innerHTML = `
+                    <td><strong>${toFa(product.orderNumber)}</strong></td>
+                    <td>${product.name}</td>
+                    <td><span class="card-category">${
+                      product.category
+                    }</span></td>
+                    <td>${product.unit}</td>
+                    <td><strong class="${stockClass}">${toFa(
+            product.stock
+          )}</strong></td>
+                    <td>${product.lastUpdate}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="view-card-btn" onclick="window.open('../cards/${
+                              product.fileName // ⭐ اصلاح: استفاده از fileName
+                            }', '_blank')">
+                                <i class="fas fa-eye"></i> مشاهده
+                            </button>
+                        </div>
+                    </td>
+                `;
+          tableBody.appendChild(row);
+        });
+
+        // رندر صفحه‌بندی
+        renderPagination();
+      }
+
+      function renderPagination() {
+        const pagination = document.getElementById("pagination");
+        pagination.innerHTML = "";
+
+        if (totalPages <= 1 || itemsPerPage >= filteredProducts.length) {
+          pagination.style.display = "none";
+          return;
+        }
+
+        pagination.style.display = "flex";
+
+        let startPage = Math.max(1, currentPage - 2);
+        let endPage = Math.min(totalPages, startPage + 4);
+
+        if (endPage - startPage < 4) {
+          startPage = Math.max(1, endPage - 4);
+        }
+
+        // دکمه صفحه قبلی
+        if (currentPage > 1) {
+          const prevBtn = document.createElement("button");
+          prevBtn.className = "page-btn";
+          prevBtn.innerHTML = '<i class="fas fa-chevron-right"></i> قبلی';
+          prevBtn.onclick = () => {
+            currentPage--;
+            renderCards();
+          };
+          pagination.appendChild(prevBtn);
+        } else {
+          const prevBtn = document.createElement("button");
+          prevBtn.className = "page-btn disabled";
+          prevBtn.innerHTML = '<i class="fas fa-chevron-right"></i> قبلی';
+          prevBtn.disabled = true;
+          pagination.appendChild(prevBtn);
+        }
+
+        // اولین صفحه
+        if (startPage > 1) {
+          const firstBtn = document.createElement("button");
+          firstBtn.className = "page-btn";
+          firstBtn.textContent = "۱";
+          firstBtn.onclick = () => {
+            currentPage = 1;
+            renderCards();
+          };
+          pagination.appendChild(firstBtn);
+
+          if (startPage > 2) {
+            const dots = document.createElement("span");
+            dots.className = "page-info";
+            dots.textContent = "...";
+            pagination.appendChild(dots);
+          }
+        }
+
+        // صفحات میانی
+        for (let i = startPage; i <= endPage; i++) {
+          const pageBtn = document.createElement("button");
+          pageBtn.className = `page-btn ${i === currentPage ? "active" : ""}`;
+          pageBtn.textContent = toFa(i);
+          pageBtn.onclick = () => {
+            currentPage = i;
+            renderCards();
+          };
+          pagination.appendChild(pageBtn);
+        }
+
+        // آخرین صفحه
+        if (endPage < totalPages) {
+          if (endPage < totalPages - 1) {
+            const dots = document.createElement("span");
+            dots.className = "page-info";
+            dots.textContent = "...";
+            pagination.appendChild(dots);
+          }
+
+          const lastBtn = document.createElement("button");
+          lastBtn.className = "page-btn";
+          lastBtn.textContent = toFa(totalPages);
+          lastBtn.onclick = () => {
+            currentPage = totalPages;
+            renderCards();
+          };
+          pagination.appendChild(lastBtn);
+        }
+
+        // اطلاعات صفحه فعلی
+        const pageInfo = document.createElement("span");
+        pageInfo.className = "page-info";
+        pageInfo.innerHTML = `صفحه <strong>${toFa(
+          currentPage
+        )}</strong> از <strong>${toFa(totalPages)}</strong>`;
+        pagination.appendChild(pageInfo);
+
+        // دکمه صفحه بعد
+        if (currentPage < totalPages) {
+          const nextBtn = document.createElement("button");
+          nextBtn.className = "page-btn";
+          nextBtn.innerHTML = 'بعدی <i class="fas fa-chevron-left"></i>';
+          nextBtn.onclick = () => {
+            currentPage++;
+            renderCards();
+          };
+          pagination.appendChild(nextBtn);
+        } else {
+          const nextBtn = document.createElement("button");
+          nextBtn.className = "page-btn disabled";
+          nextBtn.innerHTML = 'بعدی <i class="fas fa-chevron-left"></i>';
+          nextBtn.disabled = true;
+          pagination.appendChild(nextBtn);
+        }
+      }
+
+      function calculateStats() {
+        const totalStock = allProducts.reduce(
+          (sum, product) => sum + product.stock,
+          0
+        );
+        const categories = [...new Set(allProducts.map((p) => p.category))];
+
+        document.getElementById("total-products").textContent = toFa(
+          allProducts.length
+        );
+        document.getElementById("total-categories").textContent = toFa(
+          categories.length
+        );
+        document.getElementById("total-stock").textContent = toFa(totalStock);
+
+        const lastDates = allProducts.map((p) => p.lastUpdate);
+        const latestDate = lastDates.sort().reverse()[0];
+        document.getElementById("last-updated").textContent = latestDate;
+      }
+
+      // ==================== مدیریت رویدادها ====================
+
+      // کنترل تعداد نمایش
+      document
+        .getElementById("pageSize")
+        .addEventListener("change", function (e) {
+          const value = e.target.value;
+
+          if (value === "all") {
+            itemsPerPage = filteredProducts.length;
+          } else {
+            itemsPerPage = parseInt(value, 10);
+          }
+
+          currentPage = 1;
+          document.getElementById("visible-cards-count").textContent = toFa(
+            filteredProducts.length
+          );
+          renderCards();
+        });
+
+      // سوئیچ بین نمایش‌ها
+      document
+        .getElementById("toggle-view")
+        .addEventListener("click", function () {
+          document.getElementById("cards-list-container").style.display =
+            "grid";
+          document.getElementById("cards-table-container").style.display =
+            "none";
+          this.classList.add("active");
+          document.getElementById("table-view").classList.remove("active");
+        });
+
+      document
+        .getElementById("table-view")
+        .addEventListener("click", function () {
+          document.getElementById("cards-list-container").style.display =
+            "none";
+          document.getElementById("cards-table-container").style.display =
+            "block";
+          this.classList.add("active");
+          document.getElementById("toggle-view").classList.remove("active");
+        });
+
+      // جستجو
+      document
+        .getElementById("search-cards")
+        .addEventListener("input", function (e) {
+          const searchTerm = e.target.value.toLowerCase().trim();
+
+          if (searchTerm === "") {
+            filteredProducts = [...allProducts];
+          } else {
+            filteredProducts = allProducts.filter(
+              (product) =>
+                product.name.toLowerCase().includes(searchTerm) ||
+                product.category.toLowerCase().includes(searchTerm) ||
+                product.orderNumber.toString().includes(searchTerm) ||
+                toFa(product.orderNumber).includes(searchTerm) ||
+                product.unit.toLowerCase().includes(searchTerm)
+            );
+          }
+
+          currentPage = 1;
+          document.getElementById("visible-cards-count").textContent = toFa(
+            filteredProducts.length
+          );
+          renderCards();
+
+          // نمایش/پنهان کردن دکمه پاک کردن جستجو
+          document.getElementById("clear-cards-search").style.display =
+            searchTerm ? "flex" : "none";
+        });
+
+      // پاک کردن جستجو
+      document
+        .getElementById("clear-cards-search")
+        .addEventListener("click", function () {
+          document.getElementById("search-cards").value = "";
+          filteredProducts = [...allProducts];
+          currentPage = 1;
+          document.getElementById("visible-cards-count").textContent = toFa(
+            filteredProducts.length
+          );
+          this.style.display = "none";
+          renderCards();
+        });
+
+      // تاریخ امروز
+      function updateDate() {
+        document.getElementById("date-display").textContent =
+          getFullTodayDate();
+      }
+
+      // لود اولیه
+      document.addEventListener("DOMContentLoaded", function () {
+        updateDate();
+        calculateStats();
+        document.getElementById("visible-cards-count").textContent = toFa(
+          allProducts.length
+        );
+        renderCards();
+      });
+    </script>
+  <script type="module" src="../js/components/sidebar.js"></script></body>
+</html>

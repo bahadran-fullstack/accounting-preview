@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0e3d33">
+<link rel="icon" href="./favicon.ico">
+  <meta name="description" content="سامانه مدیریت کارت‌های انبار، دریافت، واگذاری و گردش موجودی مواد غذایی">
+  <title>سامانه حسابداری سررشته‌داری</title>
+  <link rel="stylesheet" href="./css/premium.css">
+  <link rel="stylesheet" href="./css/graphics.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html" aria-label="صفحه اصلی">
+        <div class="brand-mark">✦</div>
+        <div><h1>سامانه حسابداری سررشته‌داری</h1><p>مدیریت هوشمند کارت‌های انبار و مصرف مواد غذایی</p></div>
+      </a>
+      <div class="top-actions">
+        <span class="top-date" id="current-date">در حال دریافت تاریخ…</span>
+        <a class="top-link" href="./pages/cards-list.html">کارت‌های حسابداری</a>
+        <a class="top-link" href="./pages/daily-voucher.html">حواله روزانه</a>
+        <button class="top-link primary" id="new-product-btn">＋ افزودن کالای جدید</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <section class="hero-xl">
+      <div class="gx-img" style="background-image:url('./assets/img/pages/hero.webp')" role="img" aria-label="مدیریت مالی و حسابداری"></div>
+      <div class="gx-veil"></div>
+      <div class="gx-body">
+        <div class="gx-copy">
+          <span class="gx-eyebrow"><span class="live-dot"></span> نسخه ۱٫۴٫۱ · پنل مدیریت موجودی</span>
+          <h2>مدیریت دقیق، حسابداری یکپارچه،<br><span class="hl">کنترل هوشمند موجودی</span></h2>
+          <p class="gx-text">تمام عملیات دریافت، حواله، برنامه غذایی و گردش کالا در یک سامانه یکپارچه و قابل اعتماد؛ هر کالا فقط یک هویت و یک کارت حسابداری دارد.</p>
+          <div class="gx-chips">
+            <span class="gx-chip">⚡ کاملاً آفلاین</span>
+            <span class="gx-chip">▦ کاتالوگ مرکزی کالا</span>
+            <span class="gx-chip">⇄ تراکنش اتمیک حواله</span>
+            <span class="gx-chip">◷ تاریخ شمسی دقیق</span>
+          </div>
+        </div>
+        <div class="gx-actions">
+          <a class="btn btn-white" href="./pages/cards-list.html">مشاهده همه کارت‌ها <span>←</span></a>
+          <button class="btn btn-glass" id="backup-btn">تهیه نسخه پشتیبان</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="stat-grid" aria-label="آمار مدیریتی سامانه">
+      <article class="stat-card"><div class="stat-icon">▦</div><div><strong class="stat-value" id="stat-products">—</strong><span class="stat-label">کارت‌های فعال</span></div></article>
+      <article class="stat-card"><div class="stat-icon">Σ</div><div><strong class="stat-value" id="stat-stock-total">—</strong><span class="stat-label">مجموع موجودی (کیلوگرم)</span></div></article>
+      <article class="stat-card"><div class="stat-icon">⇄</div><div><strong class="stat-value" id="stat-vouchers">—</strong><span class="stat-label">حواله‌های صادرشده</span></div></article>
+      <article class="stat-card"><div class="stat-icon">▤</div><div><strong class="stat-value" id="stat-docs">—</strong><span class="stat-label">اسناد ثبت‌شده</span></div></article>
+      <article class="stat-card"><div class="stat-icon">↧</div><div><strong class="stat-value" id="stat-in">—</strong><span class="stat-label">مجموع دریافت</span></div></article>
+      <article class="stat-card"><div class="stat-icon">↥</div><div><strong class="stat-value" id="stat-out">—</strong><span class="stat-label">مجموع واگذاری</span></div></article>
+      <article class="stat-card"><div class="stat-icon">◷</div><div><strong class="stat-value" id="stat-today">—</strong><span class="stat-label">عملیات امروز</span></div></article>
+      <article class="stat-card"><div class="stat-icon">⚠</div><div><strong class="stat-value" id="stat-low">—</strong><span class="stat-label">اقلام با موجودی کم</span></div></article>
+    </section>
+
+    <div class="content-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2 class="panel-title"><span class="title-icon">◫</span> نمودار گردش دریافت و واگذاری (شش ماه اخیر)</h2><p class="panel-subtitle">از گردش‌های واقعی سامانه (بدون داده آزمایشی) محاسبه می‌شود.</p></div>
+          <span class="top-date" id="dashboard-updated">—</span>
+        </div>
+        <div id="chart-monthly" class="chart-host"></div>
+      </section>
+
+      <aside class="side-stack">
+        <section class="panel side-panel">
+          <h3>خلاصه عملکرد</h3>
+          <div class="summary-grid" id="summary-box"><p class="panel-subtitle">در حال محاسبه…</p></div>
+        </section>
+        <section class="panel side-panel">
+          <h3>⚠ هشدار موجودی کم</h3>
+          <div id="low-stock-list"><p class="panel-subtitle">در حال بررسی…</p></div>
+        </section>
+        <section class="panel side-panel">
+          <h3>دسترسی سریع</h3>
+          <div class="quick-links">
+            <a class="quick-link" href="./pages/cards-list.html"><span>▤ فهرست و جستجوی کارت‌ها</span><span>←</span></a>
+            <button class="quick-link" id="quick-add-product" style="width:100%;text-align:right"><span>＋ افزودن کارت جدید</span><span>←</span></button>
+            <a class="quick-link" href="./pages/forms.html"><span>▭ فرم‌ها</span><span>←</span></a>
+            <a class="quick-link" href="./pages/document-numbers.html"><span>№ مدیریت شماره مدرک</span><span>←</span></a>
+            <button class="quick-link" id="quick-backup" style="width:100%;text-align:right"><span>⬇ دریافت فایل پشتیبان</span><span>←</span></button>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <div class="content-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2 class="panel-title"><span class="title-icon">▦</span> کارت‌های حسابداری کالا</h2><p class="panel-subtitle" id="products-subtitle">موجودی بر پایه آخرین گردش معتبر هر کارت محاسبه می‌شود.</p></div>
+          <a class="top-link" style="color:var(--teal);border-color:#cde8e0" href="./pages/cards-list.html">نمایش فهرست ↗</a>
+        </div>
+        <div class="inventory-tools">
+          <label class="search-field"><span class="search-glyph">⌕</span><input id="product-search" type="search" placeholder="جستجو در نام کالا، کد یا دسته‌بندی…" autocomplete="off"></label>
+          <select class="tool-select" id="category-filter" aria-label="فیلتر دسته‌بندی"><option value="">همه دسته‌ها</option></select>
+          <select class="tool-select" id="sort-products" aria-label="مرتب‌سازی">
+            <option value="name">مرتب‌سازی: نام کالا</option>
+            <option value="balance-desc">بیشترین موجودی</option>
+            <option value="balance-asc">کمترین موجودی</option>
+            <option value="activity">آخرین عملیات</option>
+          </select>
+        </div>
+        <div class="product-grid" id="products-container" aria-live="polite">
+          <div class="no-results">در حال بارگذاری کارت‌ها…</div>
+        </div>
+      </section>
+
+      <aside class="side-stack">
+        <section class="panel side-panel">
+          <h3>پراکندگی کالاها در دسته‌ها</h3>
+          <div id="category-breakdown"><p class="panel-subtitle">در حال محاسبه…</p></div>
+        </section>
+        <section class="panel side-panel">
+          <h3>آخرین گردش‌های ثبت‌شده</h3>
+          <div class="recent-list" id="recent-transactions"><p class="panel-subtitle">هنوز عملیاتی ثبت نشده است.</p></div>
+        </section>
+      </aside>
+    </div>
+
+</main>
+
+  <section class="identity-panel" aria-label="هویت سامانه">
+    <div class="gx-img" style="background-image:url('./assets/img/pages/ledger.webp')" role="img" aria-label="دفتر حسابداری"></div>
+    <div class="gx-veil"></div>
+    <div class="id-body">
+      <div class="id-logo">✦</div>
+      <div>
+        <h3>سامانه حسابداری سررشته‌داری</h3>
+        <p>سامانه تخصصی ثبت گردش کالا، مدیریت کارت‌های حسابداری، برنامه غذایی فصلی و صدور حواله‌های روزانه؛ با امکان اجرای وب و ویندوز آفلاین.</p>
+        <div class="id-meta">
+          <span>طراحی و توسعه: <b data-developer>رسول بهادران</b></span>
+          <a href="https://cdanesh.ir" target="_blank" rel="noopener noreferrer">کافه دانش · طراحی و توسعه نرم‌افزار</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <span>سامانه حسابداری سررشته‌داری · محیط آزمایشی وب</span>
+    <a class="footer-credit" href="https://cdanesh.ir" target="_blank" rel="noopener noreferrer">طراحی و توسعه با کافه دانش</a>
+  </footer>
+</div>
+
+<dialog id="product-dialog">
+  <div class="dialog-head"><h3>افزودن قلم جدید به انبار</h3><button class="dialog-close" type="button" id="close-product-dialog" aria-label="بستن">×</button></div>
+  <form class="dialog-body" id="product-form">
+    <div class="form-grid">
+      <div class="field full"><label for="product-name">نام کالا *</label><input id="product-name" name="name" maxlength="100" required placeholder="مثلاً: رب انار"></div>
+      <div class="field"><label for="product-category">دسته‌بندی *</label><input id="product-category" name="category" list="category-options" maxlength="60" required placeholder="مثلاً: مواد آماده"><datalist id="category-options"></datalist></div>
+      <div class="field"><label for="product-unit">واحد شمارش *</label><select id="product-unit" name="unit" required><option value="">انتخاب واحد</option><option>کیلوگرم</option><option>گرم</option><option>لیتر</option><option>میلی‌لیتر</option><option>عدد</option><option>بطری</option><option>قوطی</option><option>بسته</option><option>شیشه</option><option>کیسه</option></select></div>
+      <div class="field full"><label for="product-opening">موجودی افتتاحیه (اختیاری)</label><input id="product-opening" name="initialStock" type="number" inputmode="decimal" min="0" step="0.001" value="0"><span class="field-hint">در صورت واردکردن موجودی، یک سند افتتاحیه در گردش کارت ثبت خواهد شد.</span></div>
+    </div>
+    <div class="dialog-actions"><button class="btn btn-outline" type="button" id="cancel-product-dialog">انصراف</button><button class="btn btn-teal" type="submit" id="save-product-btn">ثبت کالا</button></div>
+  </form>
+</dialog>
+<div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+<script type="module" src="./js/app.js"></script>
+<script type="module" src="./js/components/sidebar.js"></script></body>
+</html>

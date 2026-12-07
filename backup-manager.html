@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<!-- آدرس فایل: پروژه/backup-manager.html -->
+<!-- این فایل مستقل برای مدیریت پشتیبان‌گیری -->
+<!-- دسترسی: باز کردن مستقیم در مرورگر -->
+<html lang="fa" dir="rtl">
+  <head>
+<link rel="icon" href="./favicon.ico">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مدیریت پشتیبان - سیستم حسابداری</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/main.css" />
+    <style>
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: var(--shadow-medium);
+        border: 1px solid var(--border-color);
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+      }
+
+      .stat-item {
+        background: var(--light-bg);
+        padding: 20px;
+        border-radius: var(--border-radius);
+        text-align: center;
+        border: 1px solid var(--border-color);
+      }
+
+      .stat-value {
+        font-size: 28px;
+        font-weight: bold;
+        color: var(--primary-color);
+        margin: 10px 0;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 25px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 12px 25px;
+        border: none;
+        border-radius: var(--border-radius);
+        font-family: Vazirmatn, Tahoma, sans-serif;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s;
+        text-decoration: none;
+      }
+
+      .btn-primary {
+        background: linear-gradient(145deg, var(--success-color), #059669);
+        color: white;
+      }
+
+      .btn-secondary {
+        background: linear-gradient(145deg, var(--secondary-color), #1d4ed8);
+        color: white;
+      }
+
+      .btn-danger {
+        background: linear-gradient(145deg, var(--danger-color), #dc2626);
+        color: white;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-medium);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+
+      .loading {
+        position: relative;
+        color: transparent !important;
+      }
+
+      .loading::after {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .alert {
+        padding: 15px;
+        border-radius: var(--border-radius);
+        margin: 15px 0;
+        border-left: 4px solid;
+      }
+
+      .alert-info {
+        background: #dbeafe;
+        border-left-color: var(--secondary-color);
+        color: #1e40af;
+      }
+
+      .alert-warning {
+        background: #fef3c7;
+        border-left-color: #f59e0b;
+        color: #92400e;
+      }
+
+      .alert-danger {
+        background: #fee2e2;
+        border-left-color: var(--danger-color);
+        color: #991b1b;
+      }
+
+      .backup-history {
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        padding: 15px;
+        margin-top: 15px;
+      }
+
+      .backup-item {
+        padding: 12px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .backup-item:last-child {
+        border-bottom: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="main-header">
+      <div class="header-container">
+        <div class="logo-section" style="text-decoration: none; color: inherit">
+          <div class="logo-icon">
+            <i class="fas fa-database"></i>
+          </div>
+          <div class="logo-text">
+            <h1>مدیریت پشتیبان و دیتابیس</h1>
+            <p class="tagline">
+              حجم نامحدود • پشتیبان‌گیری آسان • بازیابی مطمئن
+            </p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a href="index.html" class="login-btn">
+            <i class="fas fa-home"></i>
+            <span>صفحه اصلی</span>
+          </a>
+          <a href="pages/cards-list.html" class="login-btn">
+            <i class="fas fa-list"></i>
+            <span>لیست کارت‌ها</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        <strong>نکته:</strong> این سیستم از IndexedDB استفاده می‌کند که تا چند
+        گیگابایت داده را ذخیره می‌کند. داده‌ها حتی پس از خاموش کردن کامپیوتر
+        باقی می‌مانند.
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-chart-bar"></i> وضعیت دیتابیس</h2>
+        <div id="databaseStats">
+          <p>در حال بارگذاری آمار...</p>
+        </div>
+        <div class="action-buttons">
+          <button class="btn btn-secondary" onclick="refreshStats()">
+            <i class="fas fa-sync-alt"></i>
+            بروزرسانی آمار
+          </button>
+          <button class="btn" onclick="testDatabase()">
+            <i class="fas fa-vial"></i>
+            تست عملکرد
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-download"></i> پشتیبان‌گیری</h2>
+        <p>
+          از تمام داده‌های سیستم شامل کارت‌ها، محصولات و تراکنش‌ها پشتیبان
+          بگیرید.
+        </p>
+        <div class="action-buttons">
+          <button
+            class="btn btn-primary"
+            onclick="createBackup()"
+            id="backupBtn"
+          >
+            <i class="fas fa-save"></i>
+            ایجاد پشتیبان
+          </button>
+          <button
+            class="btn btn-secondary"
+            onclick="exportBackup()"
+            id="exportBtn"
+          >
+            <i class="fas fa-file-export"></i>
+            خروجی JSON
+          </button>
+          <button class="btn" onclick="importBackup()" id="importBtn">
+            <i class="fas fa-file-import"></i>
+            بازیابی پشتیبان
+          </button>
+        </div>
+        <div id="backupStatus"></div>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-shield-alt"></i> حفاظت از اطلاعات</h2>
+        <div class="alert alert-warning">پاک‌سازی یا بازسازی مخرب دیتابیس از این صفحه در دسترس نیست. برای جلوگیری از حذف ناخواسته سوابق، فقط پشتیبان‌گیری و بازیابی اعتبارسنجی‌شده ارائه می‌شود.</div>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-history"></i> راهنما و اطلاعات</h2>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div>
+              <i
+                class="fas fa-folder"
+                style="color: var(--secondary-color)"
+              ></i>
+            </div>
+            <div>آدرس دیتابیس</div>
+            <div><small>IndexedDB/AccountingSystemDB</small></div>
+          </div>
+          <div class="stat-item">
+            <div>
+              <i class="fas fa-hdd" style="color: var(--success-color)"></i>
+            </div>
+            <div>حداکثر حجم</div>
+            <div><small>تا چند گیگابایت</small></div>
+          </div>
+          <div class="stat-item">
+            <div>
+              <i
+                class="fas fa-shield-alt"
+                style="color: var(--primary-color)"
+              ></i>
+            </div>
+            <div>نوع ذخیره‌سازی</div>
+            <div><small>دائمی (پس از خاموشی)</small></div>
+          </div>
+          <div class="stat-item">
+            <div><i class="fas fa-plug" style="color: #8b5cf6"></i></div>
+            <div>نیاز به اینترنت</div>
+            <div><small>خیر - کاملاً افلاین</small></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="js/database.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+      let db = null;
+
+      async function init() {
+        try {
+          db = await initializeDatabase();
+          if (!db) {
+            showError("مرورگر از IndexedDB پشتیبانی نمی‌کند");
+            return;
+          }
+          await loadStats();
+        } catch (error) {
+          showError("خطا در راه‌اندازی: " + error.message);
+        }
+      }
+
+      async function loadStats() {
+        if (!db) return;
+
+        const statsElement = document.getElementById("databaseStats");
+        statsElement.innerHTML = "<p>در حال محاسبه آمار...</p>";
+
+        try {
+          const [size, cards, products, transactions] = await Promise.all([
+            db.getDatabaseSize(),
+            db.getAllCards(),
+            db.getAllProducts(),
+            db.getTotalTransactionCount(),
+          ]);
+
+          statsElement.innerHTML = `
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div>حجم استفاده شده</div>
+                            <div class="stat-value">${size.usage}</div>
+                            <small>${size.percentage} از ${size.quota}</small>
+                        </div>
+                        <div class="stat-item">
+                            <div>تعداد تراکنش‌ها</div>
+                            <div class="stat-value">${toFa(transactions)}</div>
+                            <small>کل تراکنش‌های سیستم</small>
+                        </div>
+                        <div class="stat-item">
+                            <div>تعداد کارت‌ها</div>
+                            <div class="stat-value">${toFa(cards.length)}</div>
+                            <small>کارت‌های فعال</small>
+                        </div>
+                        <div class="stat-item">
+                            <div>تعداد محصولات</div>
+                            <div class="stat-value">${toFa(
+                              products.length
+                            )}</div>
+                            <small>کالاهای ثبت شده</small>
+                        </div>
+                    </div>
+                `;
+        } catch (error) {
+          statsElement.innerHTML = `<p class="alert alert-danger">خطا در بارگذاری آمار: ${error.message}</p>`;
+        }
+      }
+
+      async function createBackup() {
+        const btn = document.getElementById("backupBtn"), originalHtml = btn.innerHTML;
+        try {
+          btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال ایجاد...';
+          const backup = await db.exportAllData();
+          const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+          const url = URL.createObjectURL(blob), link = document.createElement("a");
+          link.href = url; link.download = `accounting-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showMessage(`پشتیبان دانلود شد؛ کارت‌ها: ${backup.stats.totalCards}، کالاها: ${backup.stats.totalProducts}، گردش‌ها: ${backup.stats.totalTransactions}، حواله‌ها: ${backup.stats.totalVouchers || 0}`, "success");
+        } catch (error) { showError("تهیه پشتیبان ناموفق بود: " + error.message); }
+        finally { btn.innerHTML = originalHtml; btn.disabled = false; }
+      }
+
+      async function exportBackup() {
+        const btn = document.getElementById("exportBtn"), originalHtml = btn.innerHTML;
+        try {
+          btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال آماده‌سازی...';
+          const backup = await db.exportAllData();
+          const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+          const url = URL.createObjectURL(blob), link = document.createElement("a");
+          link.href = url; link.download = `accounting-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showMessage("خروجی کامل JSON دانلود شد.", "success");
+        } catch (error) { showError("خروجی گرفتن ناموفق بود: " + error.message); }
+        finally { btn.innerHTML = originalHtml; btn.disabled = false; }
+      }
+
+      function importBackup() {
+        const input = document.createElement("input"); input.type = "file"; input.accept = ".json,application/json";
+        input.onchange = async (event) => {
+          const file = event.target.files?.[0]; if (!file) return;
+          const btn = document.getElementById("importBtn"), originalHtml = btn.innerHTML;
+          try {
+            btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال اعتبارسنجی...';
+            const backupData = JSON.parse(await file.text());
+            if (!backupData || !Array.isArray(backupData.cards) || !Array.isArray(backupData.products) || !Array.isArray(backupData.transactions)) throw new Error("فایل باید شامل کارت‌ها، کالاها و گردش‌ها باشد.");
+            const accepted = confirm(`کارت‌ها: ${backupData.cards.length}\nکالاها: ${backupData.products.length}\nگردش‌ها: ${backupData.transactions.length}\nحواله‌ها: ${Array.isArray(backupData.vouchers) ? backupData.vouchers.length : 0}\n\nبازیابی به‌صورت ادغام انجام می‌شود: رکوردهای دارای شناسه یکسان به‌روزرسانی و سایر داده‌های فعلی حفظ می‌شوند. ادامه می‌دهید؟`);
+            if (!accepted) return;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال بازیابی اتمیک...';
+            const restored = await db.restoreBackup(backupData); await loadStats();
+            showMessage(`بازیابی انجام شد؛ ${restored.cards} کارت، ${restored.products} کالا و ${restored.transactions} گردش و ${restored.vouchers} حواله پردازش شد. داده‌های خارج از فایل حذف نشدند.`, "success");
+          } catch (error) { showError("بازیابی انجام نشد: " + error.message); }
+          finally { btn.innerHTML = originalHtml; btn.disabled = false; }
+        };
+        input.click();
+      }
+
+      async function testDatabase() {
+        const startTime = performance.now();
+        try {
+          const [cards, products, transactions] = await Promise.all([db.getAllCards(), db.getAllProducts(), db.getAllTransactions()]);
+          const duration = (performance.now() - startTime).toFixed(2);
+          showMessage(`آزمون خواندن بدون تغییر داده موفق بود؛ کارت: ${cards.length}، کالا: ${products.length}، گردش: ${transactions.length} · زمان: ${duration} میلی‌ثانیه`, "success");
+        } catch (error) { showError("آزمون خواندن دیتابیس ناموفق بود: " + error.message); }
+      }
+
+      function refreshStats() {
+        loadStats();
+        showMessage("آمار بروزرسانی شد", "info");
+      }
+
+      function showMessage(message, type = "info") {
+        const statusDiv =
+          document.getElementById("backupStatus") || document.body;
+
+        const alert = document.createElement("div");
+        alert.className = `alert alert-${type}`;
+        alert.innerHTML = `
+                <i class="fas fa-${
+                  type === "success"
+                    ? "check-circle"
+                    : type === "error"
+                    ? "exclamation-circle"
+                    : "info-circle"
+                }"></i>
+                ${message}
+            `;
+
+        statusDiv.innerHTML = "";
+        statusDiv.appendChild(alert);
+
+        // حذف خودکار بعد از 5 ثانیه
+        if (type !== "error") {
+          setTimeout(() => {
+            if (alert.parentNode) {
+              alert.parentNode.removeChild(alert);
+            }
+          }, 5000);
+        }
+      }
+
+      function showError(message) {
+        showMessage(message, "error");
+      }
+
+      // راه‌اندازی اولیه
+      document.addEventListener("DOMContentLoaded", init);
+    </script>
+  <script type="module" src="./js/components/sidebar.js"></script></body>
+</html>

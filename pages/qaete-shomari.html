@@ -1,0 +1,66 @@
+<!doctype html><html lang="fa" dir="rtl"><head>
+<link rel="icon" href="../favicon.ico"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فرم قطعه‌شماری انبار سررشته‌داری</title><link rel="stylesheet" href="../css/premium.css"><style>
+body{background:#edf1f4;color:#17212b}.form-tools{max-width:1500px;margin:9px auto;padding:0 12px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.form-tools button,.form-tools select,.form-tools input{font:inherit}
+.form-tools .toolbar-btn{border:1px solid #9ba8b5;background:#fff;border-radius:7px;padding:6px 12px;cursor:pointer;font-size:12px}
+.form-tools .toolbar-btn.primary{background:#166c5c;color:#fff;border-color:#166c5c}
+#save-status{font-size:12px;padding:5px 10px;border-radius:8px;background:#eef3f8;color:#42566a}
+#save-status[data-state="saved"]{background:#e2f4ee;color:#176b5c}
+#save-status[data-state="error"]{background:#fbeaea;color:#b02a2a}
+.sheet{background:#fff;max-width:1500px;margin:10px auto;padding:14px;border:1px solid #aeb8c2;box-shadow:0 3px 14px #17212b10;overflow:auto}
+.sheet-title{text-align:center;font-size:15px;font-weight:800;margin:0 0 4px}
+.meta{display:flex;gap:12px;justify-content:space-between;margin-bottom:6px;font-size:11px;flex-wrap:wrap}
+.meta label{display:flex;gap:4px;align-items:center;white-space:nowrap}
+.meta input,.meta select{border:0;border-bottom:1px dotted #555;min-width:70px;font:inherit;background:transparent}
+.qs{border-collapse:collapse;width:100%;table-layout:fixed;font-size:11px}
+.qs th,.qs td{border:1px solid #333;text-align:center;padding:2px 1px}
+.col-grip{position:absolute;left:0;top:0;bottom:0;width:8px;pointer-events:none;user-select:none}
+.qs thead th{cursor:default}
+.qs thead th:hover{background:#e8eef2}
+.col-grip:hover{background:#287b6833}
+.qs thead th{background:#f1f1f1;font-weight:700}
+.qs .row-no{width:30px}
+.qs input,.qs select{width:100%;border:0;background:transparent;font:inherit;text-align:center;outline:none;padding:2px 1px}
+.qs input:focus,.qs select:focus{outline:1px solid #287b68;background:#effaf6}
+.qs td.comp{background:#fafafa;color:#155d59;font-weight:700}
+.qs tbody tr{height:22px}
+.qs tbody tr.drag-over td{border-top:2px solid #287b68}
+.sheet-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.sig-box{flex:1 1 150px;border:1px solid #333;padding:26px 6px 8px;text-align:center;font-size:10px;position:relative}
+.sig-box input{width:100%;border:0;background:transparent;font:inherit;font-size:10px;text-align:center;outline:none}
+.sig-box .role{position:absolute;top:4px;right:4px;left:4px;font-weight:700}
+.archive-panel{max-width:1500px;margin:10px auto;padding:10px 14px;background:#fff;border:1px solid #d7dfe7;border-radius:14px}
+.archive-panel table{width:100%;border-collapse:collapse;font-size:12px}
+.archive-panel th,.archive-panel td{border-bottom:1px solid #e3eaf0;padding:8px;text-align:right}
+.hint{max-width:1500px;margin:6px auto 8px;font-size:11px;color:#52606d;padding:0 12px;line-height:1.8}
+@media print{@page{size:A4 portrait;margin:8mm}body{background:#fff}
+.topbar,.form-tools,.archive-panel,.hint,.no-print{display:none!important}
+.sheet{width:100%;box-shadow:none;border:0;margin:0;padding:0;overflow:visible;break-after:page;page-break-after:always}
+.sheet:last-of-type{break-after:auto;page-break-after:auto}
+.qs{font-size:8px}.qs tbody tr{height:16px}
+}
+</style></head><body><header class="topbar no-print"><div class="topbar-inner"><a class="brand" href="../index.html"><div class="brand-mark">✦</div><div><h1>فرم قطعه‌شماری انبار سررشته‌داری</h1><p>دو صفحه‌ای · دوره شش‌ماهه · آرشیو سالانه</p></div></a><div class="top-actions"><a class="top-link" href="./forms.html">بخش فرم‌ها</a><a class="top-link" href="../index.html">داشبورد</a></div></div></header>
+<div class="form-tools no-print">
+  <select id="record-select" title="دوره‌های ثبت‌شده"></select>
+  <select id="period-select"><option value="H1">پایان شش‌ماهه اول</option><option value="H2">پایان شش‌ماهه دوم</option></select>
+  <input id="year-input" value="۱۴۰۵" style="width:70px" title="سال">
+  <button class="toolbar-btn primary" id="new-record">ثبت دوره جدید</button>
+  <button class="toolbar-btn" id="add-row">افزودن ردیف</button>
+  <button class="toolbar-btn" id="add-column">افزودن ستون</button>
+  <button class="toolbar-btn" id="print-btn">چاپ</button>
+  <span id="save-status">ذخیره شد ✓</span>
+</div>
+<p class="hint">راهنما: همه خانه‌ها مستقیماً ویرایش‌شوندنی‌اند و با خروج از خانه (یا Tab) به‌صورت خودکار ذخیره می‌شوند. برای تغییر عنوان ستون روی سرستون دوبار کلیک کنید (ستون‌های «کمبود» و «اضافاتی» محاسباتی‌اند و محافظت می‌شوند). برای جابه‌جایی ردیف یا ستون، آن را با ماوس بکشید. عرض ستون‌ها را می‌توان با لبه سرستون تغییر داد. خانه‌های ناخوانای فرم کاغذی با * مشخص شده‌اند و قابل تکمیل دستی‌اند.</p>
+<section class="archive-panel no-print"><h3 style="margin:0 0 8px">آرشیو قطعه‌شماری‌ها (بازکردن، ویرایش، حذف با تأیید)</h3><table><thead><tr><th>دوره</th><th>سال</th><th>تاریخ</th><th>تعداد ردیف</th><th>عملیات</th></tr></thead><tbody id="archive-body"></tbody></table></section>
+<main id="sheets">
+
+  <section class="page-intro">
+    <div class="page-intro-media"><img src="../assets/img/pages/ledger.webp" alt="فرم قطعه‌شماری" loading="lazy" decoding="async"></div>
+    <div class="page-intro-body">
+      <h2>فرم قطعه‌شماری</h2>
+      <p>شمارش قطعه‌ای اقلام انبار با فرم استاندارد و ثبت نتایج به‌صورت تعدیل موجودی در کارت حسابداری همان کالا.</p>
+    </div>
+  </section>
+</main>
+<script type="module" src="../js/documents/qaete-shomari.js"></script>
+<script type="module" src="../js/components/sidebar.js"></script></body></html>

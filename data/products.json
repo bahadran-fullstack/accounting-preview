@@ -1,0 +1,562 @@
+[
+  {
+    "id": 1,
+    "name": "آب معدنی",
+    "category": "نوشیدنی",
+    "unit": "بطری",
+    "stock": 100,
+    "icon": "fas fa-wine-bottle"
+  },
+  {
+    "id": 2,
+    "name": "آبمیوه طبیعی",
+    "category": "نوشیدنی",
+    "unit": "لیتر",
+    "stock": 20,
+    "icon": "fas fa-wine-glass-alt"
+  },
+  {
+    "id": 3,
+    "name": "آرد سفید",
+    "category": "غلات",
+    "unit": "کیلوگرم",
+    "stock": 120,
+    "icon": "fas fa-wheat-awn"
+  },
+  {
+    "id": 4,
+    "name": "آرد سبوس‌دار",
+    "category": "غلات",
+    "unit": "کیلوگرم",
+    "stock": 70,
+    "icon": "fas fa-wheat-awn"
+  },
+  {
+    "id": 5,
+    "name": "بادمجان",
+    "category": "سبزیجات",
+    "unit": "کیلوگرم",
+    "stock": 20,
+    "icon": "fas fa-carrot"
+  },
+  {
+    "id": 6,
+    "name": "برنج ایرانی درجه یک",
+    "category": "غلات",
+    "unit": "کیلوگرم",
+    "stock": 150,
+    "icon": "fas fa-wheat-awn"
+  },
+  {
+    "id": 7,
+    "name": "برنج هندی",
+    "category": "غلات",
+    "unit": "کیلوگرم",
+    "stock": 100,
+    "icon": "fas fa-wheat-awn"
+  },
+  {
+    "id": 8,
+    "name": "بلغور گندم",
+    "category": "غلات",
+    "unit": "کیلوگرم",
+    "stock": 55,
+    "icon": "fas fa-wheat-awn"
+  },
+  {
+    "id": 9,
+    "name": "پنیر",
+    "category": "لبنیات",
+    "unit": "کیلوگرم",
+    "stock": 25,
+    "icon": "fas fa-cheese"
+  },
+  {
+    "id": 10,
+    "name": "پرتقال",
+    "category": "میوه",
+    "unit": "کیلوگرم",
+    "stock": 55,
+    "icon": "fas fa-apple-alt"
+  },
+  {
+    "id": 11,
+    "name": "تخم مرغ",
+    "category": "پروتئین",
+    "unit": "عدد",
+    "stock": 500,
+    "icon": "fas fa-egg"
+  },
+  {
+    "id": 12,
+    "name": "چای سیاه",
+    "category": "نوشیدنی",
+    "unit": "کیلوگرم",
+    "stock": 25,
+    "icon": "fas fa-mug-hot"
+  },
+  {
+    "id": 13,
+    "name": "حلوا ارده",
+    "category": "مواد آماده",
+    "unit": "کیلوگرم",
+    "stock": 5,
+    "icon": "fas fa-bread-slice"
+  },
+  {
+    "id": 14,
+    "name": "خربزه",
+    "category": "میوه",
+    "unit": "کیلوگرم",
+    "stock": 12,
+    "icon": "fas fa-watermelon"
+  },
+  {
+    "id": 15,
+    "name": "خیار",
+    "category": "سبزیجات",
+    "unit": "کیلوگرم",
+    "stock": 60,
+    "icon": "fas fa-carrot"
+  },
+  {
+    "id": 16,
+    "name": "خیارشور",
+    "category": "مواد آماده",
+    "unit": "شیشه",
+    "stock": 10,
+    "icon": "fas fa-jar"
+  },
+  {
+    "id": 17,
+    "name": "دارچین",
+    "category": "ادویه",
+    "unit": "گرم",
+    "stock": 4,
+    "icon": "fas fa-mortar-pestle"
+  },
+  {
+    "id": 18,
+    "name": "ذرت",
+    "category": "غلات",
+    "unit": "کیلوگرم",
+    "stock": 30,
+    "icon": "fas fa-wheat-awn"
+  },
+  {
+    "id": 19,
+    "name": "دوغ",
+    "category": "نوشیدنی",
+    "unit": "بطری",
+    "stock": 30,
+    "icon": "fas fa-wine-bottle"
+  },
+  {
+    "id": 20,
+    "name": "روغن زیتون",
+    "category": "روغن",
+    "unit": "لیتر",
+    "stock": 15,
+    "icon": "fas fa-oil-can"
+  },
+  {
+    "id": 21,
+    "name": "روغن سرخ کردنی",
+    "category": "روغن",
+    "unit": "لیتر",
+    "stock": 25,
+    "icon": "fas fa-oil-can"
+  },
+  {
+    "id": 22,
+    "name": "روغن کنجد",
+    "category": "روغن",
+    "unit": "لیتر",
+    "stock": 10,
+    "icon": "fas fa-oil-can"
+  },
+  {
+    "id": 23,
+    "name": "روغن مایع آفتابگردان",
+    "category": "روغن",
+    "unit": "لیتر",
+    "stock": 45,
+    "icon": "fas fa-oil-can"
+  },
+  {
+    "id": 24,
+    "name": "روغن مایع ذرت",
+    "category": "روغن",
+    "unit": "لیتر",
+    "stock": 30,
+    "icon": "fas fa-oil-can"
+  },
+  {
+    "id": 25,
+    "name": "زعفران",
+    "category": "ادویه",
+    "unit": "گرم",
+    "stock": 200,
+    "icon": "fas fa-mortar-pestle"
+  },
+  {
+    "id": 26,
+    "name": "زردچوبه",
+    "category": "ادویه",
+    "unit": "گرم",
+    "stock": 8,
+    "icon": "fas fa-mortar-pestle"
+  },
+  {
+    "id": 27,
+    "name": "زیتون پرورده",
+    "category": "مواد آماده",
+    "unit": "شیشه",
+    "stock": 6,
+    "icon": "fas fa-jar"
+  },
+  {
+    "id": 28,
+    "name": "سس کچاپ",
+    "category": "مواد آماده",
+    "unit": "شیشه",
+    "stock": 12,
+    "icon": "fas fa-jar"
+  },
+  {
+    "id": 29,
+    "name": "سس مایونز",
+    "category": "مواد آماده",
+    "unit": "شیشه",
+    "stock": 15,
+    "icon": "fas fa-jar"
+  },
+  {
+    "id": 30,
+    "name": "سیر",
+    "category": "سبزیجات",
+    "unit": "کیلوگرم",
+    "stock": 25,
+    "icon": "fas fa-carrot"
+  },
+  {
+    "id": 31,
+    "name": "سیب",
+    "category": "میوه",
+    "unit": "کیلوگرم",
+    "stock": 60,
+    "icon": "fas fa-apple-alt"
+  },
+  {
+    "id": 32,
+    "name": "سیب زمینی",
+    "category": "سبزیجات",
+    "unit": "کیلوگرم",
+    "stock": 200,
+    "icon": "fas fa-carrot"
+  },
+  {
+    "id": 33,
+    "name": "شکر سفید",
+    "category": "ادویه",
+    "unit": "کیلوگرم",
+    "stock": 35,
+    "icon": "fas fa-mortar-pestle"
+  },
+  {
+    "id": 34,
+    "name": "شوید",
+    "category": "سبزیجات",
+    "unit": "کیلوگرم",
+    "stock": 10,
+    "icon": "fas fa-leaf"
+  },
+  {
+    "id": 35,
+    "name": "شیر پاستوریزه",
+    "category": "نوشیدنی",
+    "unit": "لیتر",
+    "stock": 40,
+    "icon": "fas fa-wine-bottle"
+  },
+  {
+    "id": 36,
+    "name": "عسل طبیعی",
+    "category": "مواد آماده",
+    "unit": "کیلوگرم",
+    "stock": 4,
+    "icon": "fas fa-honey-pot"
+  },
+  {
+    "id": 37,
+    "name": "عدس",
+    "category": "حبوبات",
+    "unit": "کیلوگرم",
+    "stock": 80,
+    "icon": "fas fa-seedling"
+  },
+  {
+    "id": 38,
+    "name": "فلفل دلمه‌ای",
+    "category": "سبزیجات",
+    "unit": "کیلوگرم",
+    "stock": 18,
+    "icon": "fas fa-pepper-hot"
+  },
+  {
+    "id": 39,
+    "name": "فلفل سیاه",
+    "category": "ادویه",
+    "unit": "گرم",
+    "stock": 6,
+    "icon": "fas fa-mortar-pestle"
+  },
+  {
+    "id": 40,
+    "name": "قهوه",
+    "category": "نوشیدنی",
+    "unit": "گرم",
+    "stock": 8,
+    "icon": "fas fa-coffee"
+  },
+  {
+    "id": 41,
+    "name": "کاهو",
+    "category": "سبزیجات",
+    "unit": "کیلوگرم",
+    "stock": 30,
+    "icon": "fas fa-leaf"
+  },
+  {
+    "id": 42,
+    "name": "کنسرو لوبیا",
+    "category": "کنسرو",
+    "unit": "قوطی",
+    "stock": 50,
+    "icon": "fas fa-can"
+  },
+  {
+    "id": 43,
+    "name": "کنسرو ماهی تن",
+    "category": "کنسرو",
+    "unit": "قوطی",
+    "stock": 40,
+    "icon": "fas fa-can"
+  },
+  {
+    "id": 44,
+    "name": "کره حیوانی",
+    "category": "چربی",
+    "unit": "کیلوگرم",
+    "stock": 8,
+    "icon": "fas fa-cube"
+  },
+  {
+    "id": 45,
+    "name": "گلپر",
+    "category": "ادویه",
+    "unit": "گرم",
+    "stock": 2,
+    "icon": "fas fa-mortar-pestle"
+  },
+  {
+    "id": 46,
+    "name": "گوجه فرنگی",
+    "category": "سبزیجات",
+    "unit": "کیلوگرم",
+    "stock": 80,
+    "icon": "fas fa-carrot"
+  },
+  {
+    "id": 47,
+    "name": "گوشت گوسفندی",
+    "category": "پروتئین",
+    "unit": "کیلوگرم",
+    "stock": 50,
+    "icon": "fas fa-drumstick-bite"
+  },
+  {
+    "id": 48,
+    "name": "گوشت مرغ",
+    "category": "پروتئین",
+    "unit": "کیلوگرم",
+    "stock": 60,
+    "icon": "fas fa-drumstick-bite"
+  },
+  {
+    "id": 49,
+    "name": "لوبیا چیتی",
+    "category": "حبوبات",
+    "unit": "کیلوگرم",
+    "stock": 75,
+    "icon": "fas fa-seedling"
+  },
+  {
+    "id": 50,
+    "name": "لوبیا سفید",
+    "category": "حبوبات",
+    "unit": "کیلوگرم",
+    "stock": 40,
+    "icon": "fas fa-seedling"
+  },
+  {
+    "id": 51,
+    "name": "لوبیا قرمز",
+    "category": "حبوبات",
+    "unit": "کیلوگرم",
+    "stock": 60,
+    "icon": "fas fa-seedling"
+  },
+  {
+    "id": 52,
+    "name": "ماش",
+    "category": "حبوبات",
+    "unit": "کیلوگرم",
+    "stock": 50,
+    "icon": "fas fa-seedling"
+  },
+  {
+    "id": 53,
+    "name": "ماهی منجمد",
+    "category": "پروتئین",
+    "unit": "کیلوگرم",
+    "stock": 30,
+    "icon": "fas fa-fish"
+  },
+  {
+    "id": 54,
+    "name": "ماست",
+    "category": "لبنیات",
+    "unit": "کیلوگرم",
+    "stock": 40,
+    "icon": "fas fa-cheese"
+  },
+  {
+    "id": 55,
+    "name": "موز",
+    "category": "میوه",
+    "unit": "کیلوگرم",
+    "stock": 40,
+    "icon": "fas fa-apple-alt"
+  },
+  {
+    "id": 56,
+    "name": "نارنگی",
+    "category": "میوه",
+    "unit": "کیلوگرم",
+    "stock": 35,
+    "icon": "fas fa-apple-alt"
+  },
+  {
+    "id": 57,
+    "name": "نخود",
+    "category": "حبوبات",
+    "unit": "کیلوگرم",
+    "stock": 90,
+    "icon": "fas fa-seedling"
+  },
+  {
+    "id": 58,
+    "name": "نخود فرنگی",
+    "category": "حبوبات",
+    "unit": "کیلوگرم",
+    "stock": 35,
+    "icon": "fas fa-seedling"
+  },
+  {
+    "id": 59,
+    "name": "نمک طعام",
+    "category": "ادویه",
+    "unit": "کیلوگرم",
+    "stock": 20,
+    "icon": "fas fa-mortar-pestle"
+  },
+  {
+    "id": 60,
+    "name": "نوشابه",
+    "category": "نوشیدنی",
+    "unit": "بطری",
+    "stock": 50,
+    "icon": "fas fa-wine-bottle"
+  },
+  {
+    "id": 61,
+    "name": "هندوانه",
+    "category": "میوه",
+    "unit": "کیلوگرم",
+    "stock": 15,
+    "icon": "fas fa-watermelon"
+  },
+  {
+    "id": 62,
+    "name": "هل",
+    "category": "ادویه",
+    "unit": "گرم",
+    "stock": 3,
+    "icon": "fas fa-mortar-pestle"
+  },
+  {
+    "id": 63,
+    "name": "هویج",
+    "category": "سبزیجات",
+    "unit": "کیلوگرم",
+    "stock": 45,
+    "icon": "fas fa-carrot"
+  },
+  {
+    "id": 64,
+    "name": "پیاز",
+    "category": "سبزیجات",
+    "unit": "کیلوگرم",
+    "stock": 150,
+    "icon": "fas fa-carrot"
+  },
+  {
+    "id": 65,
+    "name": "جعفری",
+    "category": "سبزیجات",
+    "unit": "کیلوگرم",
+    "stock": 15,
+    "icon": "fas fa-leaf"
+  },
+  {
+    "id": 66,
+    "name": "جو",
+    "category": "غلات",
+    "unit": "کیلوگرم",
+    "stock": 45,
+    "icon": "fas fa-wheat-awn"
+  },
+  {
+    "id": 67,
+    "name": "تره",
+    "category": "سبزیجات",
+    "unit": "کیلوگرم",
+    "stock": 12,
+    "icon": "fas fa-leaf"
+  },
+  {
+    "id": 68,
+    "name": "ترشی مخلوط",
+    "category": "مواد آماده",
+    "unit": "شیشه",
+    "stock": 8,
+    "icon": "fas fa-jar"
+  },
+  {
+    "id": 69,
+    "name": "انگور",
+    "category": "میوه",
+    "unit": "کیلوگرم",
+    "stock": 25,
+    "icon": "fas fa-grapes"
+  },
+  {
+    "id": 70,
+    "name": "رب گوجه فرنگی",
+    "category": "مواد آماده",
+    "unit": "کیلوگرم",
+    "stock": 25,
+    "icon": "fas fa-jar"
+  }
+]

@@ -1,0 +1,70 @@
+.card-breadcrumb{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:11px;margin:0 0 15px}.card-breadcrumb a{color:var(--teal);font-weight:700}
+.card-hero{padding:22px 25px;display:flex;align-items:center;justify-content:space-between;gap:18px}.card-hero-main{display:flex;align-items:center;gap:16px;min-width:0}.product-symbol.large{width:58px;height:58px;font-size:28px;border-radius:18px;flex:0 0 auto}.eyebrow.dark{color:var(--teal);font-size:11px}.card-hero h2{font-size:23px;margin:4px 0 0;font-weight:800}.card-hero p{font-size:11px;color:var(--muted);margin:4px 0 0}.card-hero-actions{display:flex;gap:9px;flex-wrap:wrap}.card-stats{margin:17px 0}.transactions-panel{overflow:hidden}.transaction-tools{padding-bottom:15px}.table-scroll{overflow:auto;max-width:100%}.ledger-table{width:100%;border-collapse:separate;border-spacing:0;min-width:1050px;font-size:11px}.ledger-table th{position:sticky;top:0;background:#f1f6f7;color:#536774;font-weight:800;padding:13px 10px;white-space:nowrap;text-align:center;border-bottom:1px solid var(--line)}.ledger-table td{padding:12px 10px;border-bottom:1px solid #edf1f3;text-align:center;vertical-align:middle;white-space:nowrap}.ledger-table tbody tr:hover{background:#f9fcfb}.ledger-table .amount-in{color:#16876d;font-weight:800}.ledger-table .amount-out{color:#c04f4f;font-weight:800}.ledger-table .balance-cell{font-weight:800;color:var(--navy)}.ledger-table .voided-row{opacity:.55;background:#fff7f7}.ledger-table .voided-row td{text-decoration:line-through;text-decoration-color:#c98a8a}.table-empty{padding:45px!important;color:var(--muted)}.row-actions{display:flex;justify-content:center;gap:5px}.mini-action{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 8px;font-size:10px;color:#516574}.mini-action:hover{border-color:#9bd4c7;color:var(--teal)}.mini-action.danger{color:#b34c4c;background:#fff7f7}.status-pill{display:inline-flex;border-radius:999px;padding:4px 8px;background:#e8f6f1;color:#1c8068;font-size:10px}.status-pill.voided{background:#fff0f0;color:#b34c4c}.ledger-footer{border-top:1px solid var(--line);padding:13px 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:10px}.card-stock-chip{border-radius:999px;background:var(--teal-soft);padding:7px 12px;color:#137962;font-size:11px;font-weight:800}.developer-line{margin:18px 2px 0;display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:10px}.developer-line b{color:#526674}
+@media(max-width:720px){.card-hero{display:block;padding:18px}.card-hero h2{font-size:20px}.card-hero-actions{margin-top:16px}.card-hero-actions .btn{flex:1}.card-stats{margin:12px 0}.transactions-panel .panel-head{align-items:flex-start}.transaction-tools{display:grid;grid-template-columns:1fr 1fr}.transaction-tools .search-field{grid-column:1/-1}.transaction-tools .btn{grid-column:1/-1}.ledger-footer{padding:12px 15px}.developer-line{flex-direction:column}.card-breadcrumb{margin-bottom:10px}}
+
+.ledger-warning{margin:0 0 16px;padding:14px 17px;display:grid;gap:4px;border:1px solid #f0c9a0;background:#fff8ed;color:#875b23;border-radius:15px;font-size:11px}.ledger-warning strong{font-size:12px}.ledger-warning[hidden]{display:none}
+@media print{.top-actions,.card-hero-actions,.transaction-tools,.row-actions,.dialog-head,.developer-line{display:none!important}.page-wrap{padding:0}.panel{box-shadow:none}}
+
+.icon-action{width:34px;height:32px;padding:0;display:inline-grid;place-items:center;font-size:17px}
+.ledger-pagination{display:flex;justify-content:center;align-items:center;gap:12px;padding:12px}
+.ledger-pagination button{border:1px solid var(--line);border-radius:8px;padding:7px 14px;background:#fff;font:inherit;cursor:pointer}
+.ledger-table td{font-size:13px}.ledger-table td:first-child,.ledger-table td:nth-child(5),.ledger-table td:nth-child(6),.ledger-table td:nth-child(7){font-size:15px;font-weight:700}
+
+.icon-action{width:34px;height:32px;padding:0;display:inline-grid;place-items:center;font-size:17px}
+@media print{.topbar,.card-breadcrumb,.card-hero-actions,.transaction-tools,.row-actions,.ledger-pagination{display:none!important}.card-hero{display:none!important}.developer-line{display:none!important}.print-title-enabled .card-hero{display:flex!important}.print-footer-enabled .developer-line{display:flex!important}.card-hero{padding:5px 8px!important}.card-stats{display:flex!important;gap:8px!important;margin:5px 0!important}.card-stats .stat-card{flex:1;padding:6px 10px!important}.card-stats .stat-value{font-size:17px!important}.card-stats .stat-label{font-size:10px!important}.card-hero-main{gap:8px!important}.card-hero h2{font-size:15px!important}.transactions-panel .panel-head{padding:5px 8px!important}.ledger-table{min-width:0!important;font-size:10px!important}.ledger-table th,.ledger-table td{padding:4px 3px!important;font-size:10px!important}.print-title-enabled .card-hero{display:flex!important}.print-footer-enabled .developer-line{display:flex!important}}
+
+/* ---------- مأموریت ۴: چیدمان مرکزی، خوانایی، چاپ درون‌صفحه‌ای ---------- */
+.page-wrap{max-width:1480px;margin:18px auto;padding:0 16px;width:100%;box-sizing:border-box}
+.ledger-table{font-size:13px}
+.ledger-table td,.ledger-table th{padding:7px 8px}
+.ledger-table td{border-bottom:1px solid #b9c5cf}
+.mini-action{padding:1px 5px;font-size:10px;line-height:1.6;border-radius:6px}
+.reg-toggle{display:flex;gap:6px;align-items:center;font-size:12px;color:#42566a;white-space:nowrap}
+body:not(.show-registration) .ledger-table .reg-col{display:none}
+.print-panel{margin-top:16px}
+.print-controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:12px 4px;font-size:13px}
+.print-controls label{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.print-controls select{font:inherit;padding:5px 8px;border-radius:8px;border:1px solid #b9c5cf;background:#fff}
+.print-preview-wrap{border-top:1px dashed #c6d2dc;margin-top:8px;padding-top:12px}
+.print-preview-scroll{max-width:100%;overflow:hidden;display:flex;justify-content:center}
+.print-paper{background:#fff;border:1px solid #9fb0be;box-shadow:0 4px 16px #17212b22;box-sizing:border-box;padding:9mm;color:#111}
+.print-paper table{width:100%;border-collapse:collapse;font-size:inherit}
+.print-paper .ledger-table th,.print-paper .ledger-table td{border:1px solid #d9e2e9;padding:4px 6px;font-size:1em}
+dialog#transaction-dialog .dialog-body{min-width:min(860px,92vw)}
+dialog#transaction-dialog .form-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px}
+dialog#transaction-dialog .field.full{grid-column:span 2}
+dialog#transaction-dialog textarea{min-height:40px;resize:vertical}
+dialog#transaction-dialog .field-hint{font-size:11px}
+@media print{
+  body{background:#fff}
+  .page-wrap{max-width:none;margin:0;padding:0}
+  .ledger-table td{border-bottom:1px solid #d9e2e9}
+  .no-print,.print-panel,.topbar,.sidebar,.sidebar-toggle,.float-scroll{display:none!important}
+  body:not(.show-registration) .reg-col{display:none!important}
+  .ledger-table th,.ledger-table td{border:1px solid #d9e2e9}
+}
+
+
+/* نسخه ۱.۴.۱ — فرم عملیات و چاپ استاندارد */
+@media screen{
+  dialog#transaction-dialog{width:min(980px,96vw);max-width:96vw;max-height:92vh;overflow:auto;box-sizing:border-box}
+  dialog#transaction-dialog .dialog-body{min-width:0!important;width:100%;box-sizing:border-box}
+  dialog#transaction-dialog .form-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 12px}
+  dialog#transaction-dialog .field.full{grid-column:span 2}
+  dialog#transaction-dialog textarea{min-height:54px;max-height:90px}
+}
+@media(max-width:720px){
+  dialog#transaction-dialog{width:96vw;max-width:96vw}
+  dialog#transaction-dialog .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  dialog#transaction-dialog .field.full{grid-column:1/-1}
+}
+@media print{
+  @page{size:A4;margin:8mm}
+  .card-hero{display:flex!important}
+  .card-hero-actions,.print-panel,.no-print{display:none!important}
+  .transactions-panel .panel-head{break-after:avoid}
+  .ledger-table{min-width:0!important;width:100%!important}
+}
+
+.card-panel-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:720px){.card-panel-actions{width:100%;justify-content:space-between}.card-panel-actions .btn{flex:1}}

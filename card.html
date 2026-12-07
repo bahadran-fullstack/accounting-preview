@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<link rel="icon" href="./favicon.ico">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102638">
+  <title>کارت حسابداری کالا</title>
+  <link rel="stylesheet" href="./css/premium.css">
+  <link rel="stylesheet" href="./css/card.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="./index.html"><div class="brand-mark">✦</div><div><h1>سامانه حسابداری سررشته‌داری</h1><p>کارت گردش و موجودی کالا</p></div></a>
+    <div class="top-actions"><span class="top-date" id="card-today">—</span><a class="top-link" href="./index.html">بازگشت به داشبورد</a><a class="top-link" href="./pages/cards-list.html">فهرست کالاها</a></div>
+  </div>
+</header>
+<main class="page-wrap">
+  <div class="card-breadcrumb"><a href="./index.html">داشبورد</a><span>←</span><span>کارت کالا</span></div>
+  <section class="card-hero panel">
+    <div class="card-hero-main">
+      <div class="product-symbol large" id="card-symbol">📦</div>
+      <div><span class="eyebrow dark" id="card-category">در حال بارگذاری</span><h2 id="card-name">کارت حسابداری کالا</h2><p id="card-code">کد کالا: — · واحد: —</p></div>
+    </div>
+    <div class="card-hero-actions"><button class="btn btn-outline" id="reverse-operation-btn">↶ ابطال عملیات</button><button class="btn btn-outline" id="print-card-btn">چاپ کارت</button></div>
+  </section>
+
+  <section class="stat-grid card-stats">
+    <article class="stat-card"><div class="stat-icon">▣</div><div><strong class="stat-value" id="balance-current">—</strong><span class="stat-label">موجودی فعلی</span></div></article>
+    <article class="stat-card"><div class="stat-icon">↓</div><div><strong class="stat-value" id="balance-in">—</strong><span class="stat-label">جمع دریافتی</span></div></article>
+    <article class="stat-card"><div class="stat-icon">↑</div><div><strong class="stat-value" id="balance-out">—</strong><span class="stat-label">جمع واگذاری</span></div></article>
+    <article class="stat-card"><div class="stat-icon">↕</div><div><strong class="stat-value" id="transaction-count">—</strong><span class="stat-label">تعداد عملیات</span></div></article>
+  </section>
+
+  <section class="ledger-warning" id="ledger-warning" hidden>
+    <strong>نیازمند بررسی گردش قدیمی</strong>
+    <span id="ledger-warning-text"></span>
+  </section>
+
+  <section class="panel transactions-panel">
+    <div class="panel-head">
+      <div><h2 class="panel-title"><span class="title-icon">▤</span> گردش حساب کالا</h2><p class="panel-subtitle" id="transaction-subtitle">مانده هر ردیف با احتساب تمام عملیات قبل از آن محاسبه می‌شود.</p></div>
+      <div class="card-panel-actions"><button class="btn btn-teal" id="new-transaction-btn">＋ ثبت عملیات جدید</button><span class="card-stock-chip" id="card-stock-chip">—</span></div>
+    </div>
+    <div class="inventory-tools transaction-tools">
+      <label class="search-field"><span class="search-glyph">⌕</span><input type="search" id="transaction-search" placeholder="جستجو در شماره مدرک، قسمت یا شرح…" autocomplete="off"></label>
+      <select class="tool-select" id="transaction-type-filter" aria-label="فیلتر نوع عملیات"><option value="">همه عملیات</option><option value="in">دریافتی</option><option value="out">واگذاری</option><option value="reversal">ابطال‌ها</option><option value="voided">باطل‌شده</option></select>
+      <button class="btn btn-outline" id="refresh-card-btn">↻ تازه‌سازی</button>
+      <label class="reg-toggle"><input type="checkbox" id="show-registration"> نمایش تاریخ ثبت سیستمی</label>
+    </div>
+    <div class="table-scroll">
+      <table class="ledger-table">
+        <thead><tr><th>ردیف</th><th>تاریخ عملیات</th><th>شماره مدرک</th><th>قسمت / تحویل‌گیرنده</th><th>دریافتی</th><th>واگذاری</th><th>مانده پس از عملیات</th><th>شرح</th><th class="reg-col">تاریخ ثبت در سامانه</th><th>وضعیت / عملیات</th></tr></thead>
+        <tbody id="transactions-body"><tr><td colspan="10" class="table-empty">در حال بارگذاری اطلاعات…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="ledger-pagination no-print" id="pagination-controls" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 0"></div>
+    <div class="ledger-footer"><span id="visible-rows">—</span><span>عملیات ابطال‌شده در موجودی محاسبه نمی‌شوند و سابقه آن‌ها حفظ می‌شود.</span></div>
+  </section>
+
+  <section class="developer-line"><span>طراحی و توسعه: <b data-developer>رسول بهادران</b></span><span>کارت کالا · محیط آزمایشی وب</span></section>
+</main>
+
+<dialog id="transaction-dialog">
+  <div class="dialog-head"><h3 id="transaction-dialog-title">ثبت عملیات جدید</h3><button class="dialog-close" id="close-transaction-dialog" type="button" aria-label="بستن">×</button></div>
+  <form class="dialog-body" id="transaction-form">
+    <div class="form-grid">
+      <div class="field"><label for="operation-date">تاریخ عملیات *</label><input id="operation-date" name="date" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۱۳" required></div>
+      <div class="field"><label for="operation-doc">شماره مدرک *</label><input id="operation-doc" name="documentNumber" maxlength="80" required placeholder="شماره حواله یا سند"></div>
+      <div class="field"><label for="operation-type">نوع عملیات *</label><select id="operation-type" name="type" required><option value="in">دریافتی</option><option value="out">واگذاری</option></select></div>
+      <div class="field"><label for="operation-amount">مقدار *</label><input id="operation-amount" name="amount" type="text" inputmode="decimal" required placeholder="عدد موردنظر"></div>
+      <div class="field full"><label for="operation-section">قسمت / تحویل‌گیرنده *</label><input id="operation-section" name="section" maxlength="100" required placeholder="مثلاً: انبار اصلی یا واحد مصرف‌کننده"></div>
+      <div class="field full"><label for="operation-description">شرح عملیات</label><textarea id="operation-description" name="description" maxlength="500" placeholder="توضیحات تکمیلی (اختیاری)"></textarea></div>
+      <div class="field full"><span class="field-hint" id="legacy-date-hint">تاریخ عملیات با تاریخ ثبت در سامانه متفاوت است؛ تاریخ عملیات قابل انتخاب است و زمان ثبت به‌صورت خودکار نگهداری می‌شود.</span></div>
+    </div>
+    <div class="dialog-actions"><button class="btn btn-outline" type="button" id="cancel-transaction">انصراف</button><button class="btn btn-teal" id="save-transaction" type="submit">ذخیره عملیات</button></div>
+  </form>
+</dialog>
+
+<div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+<script type="module" src="./js/pages/card.js"></script>
+<script type="module" src="./js/components/sidebar.js"></script></body>
+</html>

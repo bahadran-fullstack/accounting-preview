@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+<link rel="icon" href="./favicon.ico">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0e3d33" />
+    <title>داشبورد مدیریتی</title>
+    <link rel="stylesheet" href="css/premium.css" />
+    <link rel="stylesheet" href="css/graphics.css" />
+  </head>
+  <body>
+    <header class="topbar no-print">
+      <div class="topbar-inner">
+        <a class="brand" href="./index.html" aria-label="صفحه اصلی">
+          <div class="brand-mark">✦</div>
+          <div><h1>داشبورد مدیریتی حسابداری</h1><p>نمای کلی انبار، گردش کالا و شاخص‌های مدیریتی</p></div>
+        </a>
+        <div class="top-actions">
+          <span class="top-date" id="dashboardDate">—</span>
+          <a class="top-link" href="./index.html">بازگشت به صفحه اصلی</a>
+          <a class="top-link primary" href="./pages/cards-list.html">کارت‌های حسابداری</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-wrap">
+      <section class="page-intro">
+        <div class="page-intro-media"><img src="assets/img/pages/analytics.webp" alt="تحلیل آماری گردش انبار" loading="lazy" decoding="async"></div>
+        <div class="page-intro-body">
+          <h2>شاخص‌های کلیدی انبار</h2>
+          <p>همه اعداد این صفحه از گردش واقعی سامانه محاسبه می‌شود؛ بدون داده آزمایشی. خروجی PDF مدیریتی با یک کلیک آماده است.</p>
+        </div>
+      </section>
+
+      <!-- KPI -->
+      <div class="stat-grid">
+        <article class="stat-card"><div class="stat-icon">▦</div><div><strong class="stat-value" id="kpiProducts">۰</strong><span class="stat-label">کارت فعال</span></div></article>
+        <article class="stat-card"><div class="stat-icon">⇄</div><div><strong class="stat-value" id="kpiTransactions">۰</strong><span class="stat-label">تراکنش</span></div></article>
+        <article class="stat-card"><div class="stat-icon">↧</div><div><strong class="stat-value" id="kpiIn">۰</strong><span class="stat-label">دریافتی</span></div></article>
+        <article class="stat-card"><div class="stat-icon">↥</div><div><strong class="stat-value" id="kpiOut">۰</strong><span class="stat-label">واگذاری</span></div></article>
+        <article class="stat-card"><div class="stat-icon">Σ</div><div><strong class="stat-value" id="kpiStock">۰</strong><span class="stat-label">موجودی کل</span></div></article>
+      </div>
+
+      <!-- آخرین تراکنش‌ها -->
+      <section class="panel" style="margin-bottom:20px">
+        <div class="panel-head"><div><h2 class="panel-title"><span class="title-icon">◷</span> آخرین تراکنش‌ها</h2><p class="panel-subtitle">۱۰ عملیات اخیر ثبت‌شده در کارت‌ها</p></div></div>
+        <div style="overflow-x:auto;padding:0 23px 18px">
+          <table class="transactions-table" style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead>
+              <tr style="text-align:right;color:#647985;font-size:11.5px">
+                <th style="padding:9px 8px;border-bottom:1px solid var(--line)">کالا</th>
+                <th style="padding:9px 8px;border-bottom:1px solid var(--line)">نوع</th>
+                <th style="padding:9px 8px;border-bottom:1px solid var(--line)">مقدار</th>
+                <th style="padding:9px 8px;border-bottom:1px solid var(--line)">تاریخ</th>
+              </tr>
+            </thead>
+            <tbody id="lastTransactions"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><h2 class="panel-title"><span class="title-icon">▤</span> گزارش ماهانه انبار</h2><p class="panel-subtitle">خالص گردش (دریافت منهای واگذاری) در شش ماه اخیر</p></div></div>
+        <div style="padding:0 23px 20px">
+          <canvas id="monthlyChart" height="180" style="width:100%"></canvas>
+          <div style="margin-top:12px;text-align:left"><button onclick="window.print()" class="btn btn-teal">خروجی PDF مدیریتی</button></div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="js/dashboard.js"></script>
+    <script type="module" src="js/components/sidebar.js"></script>
+  </body>
+</html>

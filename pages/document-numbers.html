@@ -1,0 +1,20 @@
+<!doctype html><html lang="fa" dir="rtl"><head>
+<link rel="icon" href="../favicon.ico"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مدیریت شماره مدرک</title><link rel="stylesheet" href="../css/premium.css"><style>
+body{background:#f3f6fa}.wrap{max-width:1450px;margin:26px auto;padding:0 18px}.hero{background:linear-gradient(120deg,#102b46,#176b65);color:#fff;border-radius:18px;padding:22px 26px}.hero h2{margin:0 0 7px}.hero p{margin:0;color:#dce9ee}.table-scroll{overflow-x:auto}.ledger-table{width:100%;border-collapse:collapse;font-size:12px}.ledger-table th,.ledger-table td{border-bottom:1px solid #d7dfe7;padding:9px 10px;text-align:right;white-space:nowrap}.ledger-table thead th{background:#eaf1f5}.month th{background:#eaf1f5;padding:12px;text-align:right}.vlink{color:#175e59;text-decoration:none;font-weight:700}.vlink:hover{text-decoration:underline}.empty{text-align:center;padding:30px;color:#718096}.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700}.badge.ok{background:#e2f4ee;color:#176b5c}.badge.cancelled{background:#fbeaea;color:#b02a2a}.num{font-weight:800;letter-spacing:1px}
+@media print{.topbar,.hero,.no-print{display:none!important}}
+</style></head><body><header class="topbar no-print"><div class="topbar-inner"><a class="brand" href="../index.html"><div class="brand-mark">✦</div><div><h1>مدیریت شماره مدرک</h1><p>شماره‌گذاری عددی، یکتا و قابل ردیابی در کل سامانه</p></div></a><div class="top-actions"><a class="top-link" href="./daily-voucher.html">حواله روزانه</a><a class="top-link" href="./vouchers.html">مدیریت حواله‌ها</a><a class="top-link" href="../card.html">کارت‌ها</a></div></div></header>
+<main class="wrap">
+
+  <section class="page-intro">
+    <div class="page-intro-media"><img src="../assets/img/pages/reports.webp" alt="مدیریت شماره مدرک" loading="lazy" decoding="async"></div>
+    <div class="page-intro-body">
+      <h2>مدیریت شماره مدرک</h2>
+      <p>شماره مدرک در کل سامانه یکتاست؛ شماره ابطال‌شده قابل استفاده مجدد نیست و پیشنهاد شماره بعدی از همین پرونده مرکزی داده می‌شود.</p>
+    </div>
+  </section>
+<section class="hero"><h2>پرونده مرکزی شماره مدرک</h2><p>هر شماره مدرک فقط عددی است، در کل سامانه (حواله، قبض، کارت‌ها) یکتاست و حتی پس از ابطال سند، مصرف‌شده باقی می‌ماند. برای مشاهده سند روی شماره بزنید.</p></section>
+<section class="panel" style="margin-top:20px">
+  <div class="panel-head"><div><h2 class="panel-title">فهرست شماره مدرک‌ها</h2><p class="panel-subtitle" id="count-note">در حال خواندن…</p></div><input id="doc-search" class="tool-select" type="search" placeholder="جستجوی شماره، یگان یا تاریخ…" style="padding:7px 12px"></section>
+  <div class="table-scroll"><table class="ledger-table"><thead><tr><th>شماره مدرک</th><th>تاریخ شمسی</th><th>نوع سند</th><th>نام یگان یا قسمت</th><th>وضعیت سند</th><th>مشاهده سند مربوطه</th></tr></thead><tbody id="doc-body"></tbody></table></div>
+</section></main>
+<script type="module" src="../js/documents/document-numbers.js"></script><script type="module" src="../js/components/sidebar.js"></script></body></html>
