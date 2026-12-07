@@ -3,8 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0e3d33">
-<link rel="icon" href="./favicon.ico">
+  <meta name="theme-color" content="#102638">
   <meta name="description" content="سامانه مدیریت کارت‌های انبار، دریافت، واگذاری و گردش موجودی مواد غذایی">
   <title>سامانه حسابداری سررشته‌داری</title>
   <link rel="stylesheet" href="./css/premium.css">
@@ -15,13 +14,13 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="./index.html" aria-label="صفحه اصلی">
-        <div class="brand-mark">✦</div>
+        <div class="brand-mark">▦</div>
         <div><h1>سامانه حسابداری سررشته‌داری</h1><p>مدیریت هوشمند کارت‌های انبار و مصرف مواد غذایی</p></div>
       </a>
       <div class="top-actions">
         <span class="top-date" id="current-date">در حال دریافت تاریخ…</span>
-        <a class="top-link" href="./pages/cards-list.html">کارت‌های حسابداری</a>
-        <a class="top-link" href="./pages/daily-voucher.html">حواله روزانه</a>
+        <a class="top-link" href="./pages/cards-list.html">فهرست کامل کالاها</a>
+        <a class="top-link" href="./pages/vouchers.html">مدیریت حواله‌ها</a><a class="top-link" href="./pages/weekly-plan.html">برنامه هفتگی</a><a class="top-link" href="./pages/daily-voucher.html">حواله روزانه</a><a class="top-link" href="./pages/receive-report.html">گزارش دریافت جنس</a><a class="top-link" href="./pages/document-numbers.html">شماره مدرک</a><a class="top-link" href="./pages/instruction-tracker.html">فهرست دستورها</a>
         <button class="top-link primary" id="new-product-btn">＋ افزودن کالای جدید</button>
       </div>
     </div>
@@ -29,18 +28,17 @@
 
   <main class="page-wrap">
     <section class="hero-xl">
-      <div class="gx-img" style="background-image:url('./assets/img/pages/hero.webp')" role="img" aria-label="مدیریت مالی و حسابداری"></div>
+      <div class="gx-img" style="background-image:url('./assets/img/hero-sea.webp')" role="img" aria-label="دریای آرام"></div>
       <div class="gx-veil"></div>
       <div class="gx-body">
         <div class="gx-copy">
-          <span class="gx-eyebrow"><span class="live-dot"></span> نسخه ۱٫۴٫۱ · پنل مدیریت موجودی</span>
-          <h2>مدیریت دقیق، حسابداری یکپارچه،<br><span class="hl">کنترل هوشمند موجودی</span></h2>
-          <p class="gx-text">تمام عملیات دریافت، حواله، برنامه غذایی و گردش کالا در یک سامانه یکپارچه و قابل اعتماد؛ هر کالا فقط یک هویت و یک کارت حسابداری دارد.</p>
+          <span class="gx-eyebrow"><span class="live-dot"></span> پنل مدیریت موجودی · نسخه ۱٫۴٫۰</span>
+          <h2><span class="hl">همه گردش‌های انبار، در یک نگاه</span></h2>
+          <p class="gx-text">کارت هر قلم را باز کنید، عملیات دریافت یا واگذاری را با تاریخ واقعی ثبت کنید و موجودی را بر اساس گردش تأییدشده ببینید. تعداد کالاها محدود به ۷۰ قلم نیست.</p>
           <div class="gx-chips">
             <span class="gx-chip">⚡ کاملاً آفلاین</span>
-            <span class="gx-chip">▦ کاتالوگ مرکزی کالا</span>
-            <span class="gx-chip">⇄ تراکنش اتمیک حواله</span>
-            <span class="gx-chip">◷ تاریخ شمسی دقیق</span>
+            <span class="gx-chip">▦ بدون سقف تعداد کالا</span>
+            <span class="gx-chip">⇄ موجودی بر پایه گردش واقعی</span>
           </div>
         </div>
         <div class="gx-actions">
@@ -84,15 +82,12 @@
           <div class="quick-links">
             <a class="quick-link" href="./pages/cards-list.html"><span>▤ فهرست و جستجوی کارت‌ها</span><span>←</span></a>
             <button class="quick-link" id="quick-add-product" style="width:100%;text-align:right"><span>＋ افزودن کارت جدید</span><span>←</span></button>
-            <a class="quick-link" href="./pages/forms.html"><span>▭ فرم‌ها</span><span>←</span></a>
+            <a class="quick-link" href="./pages/forms.html"><span>▭ بخش فرم‌ها (برنامه غذایی، حواله، قطعه‌شماری)</span><span>←</span></a>
             <a class="quick-link" href="./pages/document-numbers.html"><span>№ مدیریت شماره مدرک</span><span>←</span></a>
             <button class="quick-link" id="quick-backup" style="width:100%;text-align:right"><span>⬇ دریافت فایل پشتیبان</span><span>←</span></button>
           </div>
         </section>
-      </aside>
-    </div>
-
-    <div class="content-grid">
+        <div class="content-grid">
       <section class="panel">
         <div class="panel-head">
           <div><h2 class="panel-title"><span class="title-icon">▦</span> کارت‌های حسابداری کالا</h2><p class="panel-subtitle" id="products-subtitle">موجودی بر پایه آخرین گردش معتبر هر کارت محاسبه می‌شود.</p></div>
@@ -122,22 +117,42 @@
           <h3>آخرین گردش‌های ثبت‌شده</h3>
           <div class="recent-list" id="recent-transactions"><p class="panel-subtitle">هنوز عملیاتی ثبت نشده است.</p></div>
         </section>
+        <section class="panel side-panel">
+          <h3>دسترسی سریع</h3>
+          <div class="quick-links">
+            <a class="quick-link" href="./pages/cards-list.html"><span>▤ فهرست و جستجوی کارت‌ها</span><span>←</span></a>
+            <button class="quick-link" id="quick-add-product" style="width:100%;text-align:right"><span>＋ تعریف کالای جدید</span><span>←</span></button>
+            <button class="quick-link" id="quick-backup" style="width:100%;text-align:right"><span>⬇ دریافت فایل پشتیبان</span><span>←</span></button>
+          </div>
+        </section>
+        <section class="developer-card">
+          <small>طراحی و توسعه نرم‌افزار</small>
+          <strong data-developer>رسول بهادران</strong>
+          <small style="margin-top:8px">نسخه بازطراحی‌شده سامانه حسابداری</small>
+        </section>
       </aside>
     </div>
 
-</main>
+    <section class="panel" style="margin-top:20px;padding:18px 22px">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <span class="title-icon" style="width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal)">✦</span>
+        <div style="flex:1;min-width:220px"><strong style="font-size:13px">گام بعدی توسعه</strong><p class="panel-subtitle" style="margin:2px 0 0">برنامه غذایی، آمار نفرات روزانه، صدور حواله و صورت مصرفی ماهانه در مراحل بعدی به همین گردش موجودی متصل می‌شوند.</p></div>
+        <span class="stock-state low">در حال توسعه</span>
+      </div>
+    </section>
+  </main>
 
   <section class="identity-panel" aria-label="هویت سامانه">
-    <div class="gx-img" style="background-image:url('./assets/img/pages/ledger.webp')" role="img" aria-label="دفتر حسابداری"></div>
+    <div class="gx-img" style="background-image:url('./assets/img/calm-shore.webp');background-position:center 65%" role="img" aria-label="ساحل آرام"></div>
     <div class="gx-veil"></div>
     <div class="id-body">
-      <div class="id-logo">✦</div>
+      <div class="id-logo">▦</div>
       <div>
-        <h3>سامانه حسابداری سررشته‌داری</h3>
-        <p>سامانه تخصصی ثبت گردش کالا، مدیریت کارت‌های حسابداری، برنامه غذایی فصلی و صدور حواله‌های روزانه؛ با امکان اجرای وب و ویندوز آفلاین.</p>
+        <h3>سامانه حسابداری سررشته‌داری — نسخه ۱٫۴٫۰</h3>
+        <p>مدیریت کارت‌های انبار، گردش موجودی مواد غذایی، حواله‌های روزانه، شماره مدرک و برنامه‌های غذایی فصلی؛ با نسخه وب و نسخه ویندوزی کاملاً آفلاین (Electron + SQLite) و داده مستقل آزمایشی/واقعی.</p>
         <div class="id-meta">
-          <span>طراحی و توسعه: <b data-developer>رسول بهادران</b></span>
-          <a href="https://cdanesh.ir" target="_blank" rel="noopener noreferrer">کافه دانش · طراحی و توسعه نرم‌افزار</a>
+          <span>توسعه‌دهنده نرم‌افزار: <b data-developer>رسول بهادران</b></span>
+          <span>محیط اجرا: وب · ویندوز آفلاین</span>
         </div>
       </div>
     </div>
@@ -145,7 +160,7 @@
 
   <footer class="site-footer">
     <span>سامانه حسابداری سررشته‌داری · محیط آزمایشی وب</span>
-    <a class="footer-credit" href="https://cdanesh.ir" target="_blank" rel="noopener noreferrer">طراحی و توسعه با کافه دانش</a>
+    <span class="footer-credit">توسعه‌دهنده: <b data-developer>رسول بهادران</b></span>
   </footer>
 </div>
 

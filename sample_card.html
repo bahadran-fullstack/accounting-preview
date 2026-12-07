@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>کارت حسابداری شماره 1 - آب معدنی</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/cards.css" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.0/Vazirmatn-font-face.css"
+      rel="stylesheet"
+    />
+    <style></style>
+  </head>
+  <body>
+    <header class="main-header">
+      <div class="logo-section">
+        <div class="logo-text">
+          <h1>کارت حسابداری شماره <span id="cardNumber">1</span></h1>
+          <p class="tagline">سیستم حسابداری سررشته داری</p>
+        </div>
+      </div>
+    </header>
+    <main class="main-content">
+      <div class="card-info">
+        <div class="info-item">
+          نام کالا: <span id="productCategory">آب معدنی</span>
+        </div>
+        <div class="info-item">واحد: <span id="productUnit">بطری</span></div>
+        <div class="info-item">
+          کد کالا: <span id="productCode">PRD-001</span>
+        </div>
+        <div class="info-item">
+          آخرین بروزرسانی: <span id="lastUpdateDate"></span>
+        </div>
+      </div>
+      <div class="quick-stats">
+        <div class="stat-box">
+          <div class="stat-value" id="currentStockDisplay">۰</div>
+          موجودی
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="totalReceivedDisplay">۰</div>
+          دریافتی
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="totalIssuedDisplay">۰</div>
+          واگذاری
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="transactionsCountDisplay">۰</div>
+          تراکنش
+        </div>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ردیف</th>
+              <th>تاریخ</th>
+              <th>مدرک</th>
+              <th>قسمت</th>
+              <th>دریافتی</th>
+              <th>واگذاری</th>
+              <th>موجودی</th>
+              <th>شرح</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="transactionsTableBody"></tbody>
+        </table>
+      </div>
+      <div id="transactionForm" style="display: none">
+        <h3 id="formTitle">ثبت تراکنش</h3>
+        <div class="transaction-grid">
+          <div>
+            <label>شماره مدرک</label><input type="text" id="transactionDoc" />
+          </div>
+          <div>
+            <label>نوع تراکنش</label>
+            <select id="transactionType">
+              <option value="دریافتی">دریافتی</option>
+              <option value="واگذاری">واگذاری</option>
+            </select>
+          </div>
+          <div>
+            <label>قسمت</label><input type="text" id="transactionSection" />
+          </div>
+          <div>
+            <label>مقدار (<span id="unitLabel">بطری</span>)</label
+            ><input type="number" id="transactionAmount" />
+          </div>
+          <div class="full">
+            <label>شرح</label><textarea id="transactionDesc"></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="saveTransactionBtn" class="action-btn primary">
+            ذخیره
+          </button>
+          <button id="cancelFormBtn" class="action-btn">انصراف</button>
+        </div>
+      </div>
+      <button class="action-btn new-btn" id="newTransactionBtn">
+        ثبت تراکنش جدید
+      </button>
+    </main>
+    <footer class="main-footer">
+      <div>© ۱۴۰4 سیستم حسابداری – نسخه ۲.۰</div>
+    </footer>
+    <script>
+      const CARD_ID = "card_1";
+      let transactions = [];
+      let editingId = null;
+
+      const toFa = (n) =>
+        n?.toString().replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]) || "۰";
+
+      const saveTransactions = () => {
+        localStorage.setItem(
+          `transactions_${CARD_ID}`,
+          JSON.stringify(transactions)
+        );
+      };
+
+      const loadTransactions = () => {
+        const stored = localStorage.getItem(`transactions_${CARD_ID}`);
+        transactions = stored ? JSON.parse(stored) : [];
+      };
+
+      const createInitialTransaction = () => {
+        if (!transactions.length) {
+          transactions.push({
+            id: Date.now(),
+            date: new Date().toISOString().split("T")[0],
+            documentNumber: `${CARD_ID}/اولیه`,
+            section: "انبار اصلی",
+            type: "in",
+            amount: 100,
+            description: "موجودی اولیه آب معدنی",
+          });
+          saveTransactions();
+        }
+      };
+
+      const renderTransactionsTable = () => {
+        const tbody = document.getElementById("transactionsTableBody");
+        if (!transactions.length) {
+          tbody.innerHTML =
+            '<tr><td colspan="9" style="text-align:center;padding:40px;color:#6b7280;"><i class="fas fa-inbox" style="font-size:2rem;margin-bottom:15px;display:block;opacity:0.5;"></i>هیچ تراکنشی ثبت نشده است</td></tr>';
+          return;
+        }
+        let html = "",
+          runningBalance = 0;
+        transactions.forEach((t, i) => {
+          runningBalance += t.type === "in" ? t.amount : -t.amount;
+          const date = new Date(t.date).toLocaleDateString("fa-IR");
+          html +=
+            '<tr data-id="' +
+            t.id +
+            '"><td>' +
+            toFa(i + 1) +
+            "</td><td>" +
+            date +
+            "</td><td>" +
+            t.documentNumber +
+            "</td><td>" +
+            t.section +
+            "</td><td>" +
+            (t.type === "in" ? t.amount.toFixed(2) : "-") +
+            "</td><td>" +
+            (t.type === "out" ? t.amount.toFixed(2) : "-") +
+            "</td><td><strong>" +
+            runningBalance.toFixed(2) +
+            "</strong></td><td>" +
+            t.description +
+            '</td><td><button onclick="editTransaction(' +
+            t.id +
+            ')" class="edit-btn">ویرایش</button><button onclick="deleteTransaction(' +
+            t.id +
+            ')" class="delete-btn">حذف</button></td></tr>';
+        });
+        tbody.innerHTML = html;
+        updateStats();
+      };
+
+      const updateStats = () => {
+        let totalIn = 0,
+          totalOut = 0;
+        transactions.forEach((t) =>
+          t.type === "in" ? (totalIn += t.amount) : (totalOut += t.amount)
+        );
+        const balance = totalIn - totalOut;
+        document.getElementById("currentStockDisplay").textContent = toFa(
+          balance.toFixed(2)
+        );
+        document.getElementById("totalReceivedDisplay").textContent = toFa(
+          totalIn.toFixed(2)
+        );
+        document.getElementById("totalIssuedDisplay").textContent = toFa(
+          totalOut.toFixed(2)
+        );
+        document.getElementById("transactionsCountDisplay").textContent = toFa(
+          transactions.length
+        );
+      };
+
+      const showTransactionForm = (txn) => {
+        editingId = txn?.id || null;
+        document.getElementById("formTitle").textContent = txn
+          ? "ویرایش تراکنش"
+          : "ثبت تراکنش جدید";
+        document.getElementById("transactionDoc").value =
+          txn?.documentNumber || "";
+        document.getElementById("transactionSection").value =
+          txn?.section || "انبار اصلی";
+        document.getElementById("transactionType").value =
+          txn?.type === "out" ? "واگذاری" : "دریافتی";
+        document.getElementById("transactionAmount").value = txn?.amount || "";
+        document.getElementById("transactionDesc").value =
+          txn?.description || "";
+        document.getElementById("transactionForm").style.display = "block";
+      };
+
+      const hideTransactionForm = () =>
+        (document.getElementById("transactionForm").style.display = "none");
+
+      const saveTransaction = () => {
+        const docNumber = document
+          .getElementById("transactionDoc")
+          .value.trim();
+        const section = document
+          .getElementById("transactionSection")
+          .value.trim();
+        const type =
+          document.getElementById("transactionType").value === "دریافتی"
+            ? "in"
+            : "out";
+        const amount = parseFloat(
+          document.getElementById("transactionAmount").value
+        );
+        const description = document
+          .getElementById("transactionDesc")
+          .value.trim();
+
+        if (!docNumber || !section || !amount)
+          return alert("لطفا تمام فیلدها را پر کنید");
+
+        if (editingId) {
+          const txn = transactions.find((t) => t.id === editingId);
+          txn.documentNumber = docNumber;
+          txn.section = section;
+          txn.type = type;
+          txn.amount = amount;
+          txn.description = description;
+        } else {
+          transactions.push({
+            id: Date.now(),
+            date: new Date().toISOString().split("T")[0],
+            documentNumber: docNumber,
+            section,
+            type,
+            amount,
+            description,
+          });
+        }
+
+        saveTransactions();
+        hideTransactionForm();
+        renderTransactionsTable();
+      };
+
+      const editTransaction = (id) =>
+        showTransactionForm(transactions.find((t) => t.id === id));
+      const deleteTransaction = (id) => {
+        if (confirm("آیا مطمئن هستید این تراکنش فقط از این کارت حذف میشود.")) {
+          transactions = transactions.filter((t) => t.id !== id);
+          saveTransactions();
+          renderTransactionsTable();
+        }
+      };
+
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("unitLabel").textContent = "بطری";
+        loadTransactions();
+        createInitialTransaction();
+        renderTransactionsTable();
+        document
+          .getElementById("newTransactionBtn")
+          .addEventListener("click", () => showTransactionForm());
+        document
+          .getElementById("saveTransactionBtn")
+          .addEventListener("click", saveTransaction);
+        document
+          .getElementById("cancelFormBtn")
+          .addEventListener("click", hideTransactionForm);
+        const lastEl = document.getElementById("lastUpdateDate");
+        if (lastEl) lastEl.textContent = new Date().toLocaleDateString("fa-IR");
+      });
+    </script>
+  <script type="module" src="../js/components/sidebar.js"></script></body>
+</html>

@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<link rel="icon" href="./favicon.ico">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#102638">
@@ -12,8 +11,8 @@
 <body>
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="./index.html"><div class="brand-mark">✦</div><div><h1>سامانه حسابداری سررشته‌داری</h1><p>کارت گردش و موجودی کالا</p></div></a>
-    <div class="top-actions"><span class="top-date" id="card-today">—</span><a class="top-link" href="./index.html">بازگشت به داشبورد</a><a class="top-link" href="./pages/cards-list.html">فهرست کالاها</a></div>
+    <a class="brand" href="./index.html"><div class="brand-mark">▦</div><div><h1>سامانه حسابداری سررشته‌داری</h1><p>کارت گردش و موجودی کالا</p></div></a>
+    <div class="top-actions"><span class="top-date" id="card-today">—</span><a class="top-link" href="./pages/cards-list.html">بازگشت به فهرست کارت‌ها</a><a class="top-link" href="./pages/cards-list.html">فهرست کالاها</a></div>
   </div>
 </header>
 <main class="page-wrap">
@@ -23,7 +22,7 @@
       <div class="product-symbol large" id="card-symbol">📦</div>
       <div><span class="eyebrow dark" id="card-category">در حال بارگذاری</span><h2 id="card-name">کارت حسابداری کالا</h2><p id="card-code">کد کالا: — · واحد: —</p></div>
     </div>
-    <div class="card-hero-actions"><button class="btn btn-outline" id="reverse-operation-btn">↶ ابطال عملیات</button><button class="btn btn-outline" id="print-card-btn">چاپ کارت</button></div>
+    <div class="card-hero-actions"><button class="btn btn-teal" id="new-transaction-btn">＋ ثبت عملیات جدید</button><button class="btn btn-outline" id="reverse-operation-btn">↶ ابطال عملیات</button><button class="btn btn-outline" id="print-card-btn">چاپ کارت</button></div>
   </section>
 
   <section class="stat-grid card-stats">
@@ -41,7 +40,7 @@
   <section class="panel transactions-panel">
     <div class="panel-head">
       <div><h2 class="panel-title"><span class="title-icon">▤</span> گردش حساب کالا</h2><p class="panel-subtitle" id="transaction-subtitle">مانده هر ردیف با احتساب تمام عملیات قبل از آن محاسبه می‌شود.</p></div>
-      <div class="card-panel-actions"><button class="btn btn-teal" id="new-transaction-btn">＋ ثبت عملیات جدید</button><span class="card-stock-chip" id="card-stock-chip">—</span></div>
+      <span class="card-stock-chip" id="card-stock-chip">—</span>
     </div>
     <div class="inventory-tools transaction-tools">
       <label class="search-field"><span class="search-glyph">⌕</span><input type="search" id="transaction-search" placeholder="جستجو در شماره مدرک، قسمت یا شرح…" autocomplete="off"></label>
@@ -69,7 +68,7 @@
       <div class="field"><label for="operation-date">تاریخ عملیات *</label><input id="operation-date" name="date" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۱۳" required></div>
       <div class="field"><label for="operation-doc">شماره مدرک *</label><input id="operation-doc" name="documentNumber" maxlength="80" required placeholder="شماره حواله یا سند"></div>
       <div class="field"><label for="operation-type">نوع عملیات *</label><select id="operation-type" name="type" required><option value="in">دریافتی</option><option value="out">واگذاری</option></select></div>
-      <div class="field"><label for="operation-amount">مقدار *</label><input id="operation-amount" name="amount" type="text" inputmode="decimal" required placeholder="عدد موردنظر"></div>
+      <div class="field"><label for="operation-amount">مقدار (<span id="operation-unit">—</span>) *</label><input id="operation-amount" name="amount" type="text" inputmode="decimal" required placeholder="مقدار مثبت، مثلاً ۱۲٫۵"></div>
       <div class="field full"><label for="operation-section">قسمت / تحویل‌گیرنده *</label><input id="operation-section" name="section" maxlength="100" required placeholder="مثلاً: انبار اصلی یا واحد مصرف‌کننده"></div>
       <div class="field full"><label for="operation-description">شرح عملیات</label><textarea id="operation-description" name="description" maxlength="500" placeholder="توضیحات تکمیلی (اختیاری)"></textarea></div>
       <div class="field full"><span class="field-hint" id="legacy-date-hint">تاریخ عملیات با تاریخ ثبت در سامانه متفاوت است؛ تاریخ عملیات قابل انتخاب است و زمان ثبت به‌صورت خودکار نگهداری می‌شود.</span></div>
@@ -78,7 +77,20 @@
   </form>
 </dialog>
 
+<section class="panel print-panel no-print" id="print-panel" hidden>
+    <div class="panel-head"><div><h2 class="panel-title"><span class="title-icon">🖨</span> تنظیمات چاپ کارت</h2><p class="panel-subtitle">جهت کاغذ، حاشیه و ستون‌ها را تنظیم کنید؛ پیش‌نمایش زنده همان چیزی است که چاپ می‌شود.</p></div><button class="btn btn-outline" id="close-print-panel" type="button">بستن</button></div>
+    <div class="print-controls">
+      <label>جهت صفحه <select id="print-orientation"><option value="landscape">افقی</option><option value="portrait">عمودی</option></select></label>
+      <label>اندازه کاغذ <select id="print-paper"><option value="A4">A4</option><option value="A3">A3</option><option value="A5">A5</option><option value="Letter">Letter</option><option value="Legal">Legal</option></select></label>
+      <label>حاشیه <select id="print-margin"><option value="6">باریک (۶mm)</option><option value="9" selected>معمولی (۹mm)</option><option value="14">پهن (۱۴mm)</option></select></label>
+      <label>اندازه فونت <select id="print-font-size"><option value="11">کوچک</option><option value="13" selected>معمولی</option><option value="15">بزرگ</option></select></label>
+      <label><input type="checkbox" id="print-title"> چاپ عنوان</label>
+      <label><input type="checkbox" id="print-footer"> چاپ پاورقی</label>
+      <button class="btn btn-teal" id="confirm-print" type="button">چاپ</button>
+    </div>
+    <div class="print-preview-wrap"><div class="print-preview-scroll"><div class="print-paper landscape" id="print-preview-paper"></div></div></div>
+  </section>
 <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
 <script type="module" src="./js/pages/card.js"></script>
-<script type="module" src="./js/components/sidebar.js"></script></body>
+<script type="module" src="../js/components/sidebar.js"></script></body>
 </html>
