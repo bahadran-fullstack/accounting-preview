@@ -1,17 +1,15 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102638">
+<link rel="icon" href="../favicon.ico">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#33302a">
 <title>فهرست کارت‌های حسابداری</title>
 <link rel="stylesheet" href="../css/premium.css"><link rel="stylesheet" href="../css/card.css"><link rel="stylesheet" href="../css/graphics.css">
 </head>
 <body>
-<header class="topbar"><div class="topbar-inner">
-<a class="brand" href="../index.html"><div class="brand-mark">▦</div><div><h1>فهرست کارت‌های حسابداری</h1><p>جستجو، مشاهده و پیگیری موجودی همه کالاها</p></div></a>
-<div class="top-actions"><span class="top-date" id="date-display">—</span><a class="top-link primary" href="../index.html">بازگشت به داشبورد</a></div>
-</div></header>
+<div id="page-hero" data-title="فهرست کارت‌های حسابداری" data-subtitle="جستجو، مشاهده و پیگیری موجودی همه کالاها" data-actions="&lt;a class=&quot;btn btn-white&quot; href=&quot;../index.html&quot;>افزودن یا مدیریت کالاها ←&lt;/a>" data-icon="▦"></div>
 <main class="page-wrap">
-<section class="banner-strip"><div class="gx-img" style="background-image:url('../assets/img/banner-warehouse.webp')" role="img" aria-label="انبار سازمانی"></div><div class="gx-veil"></div><div class="gx-body"><div><h2>کارت‌های کالا و گردش موجودی انبار</h2><p>کالاهای اولیه و اقلامی که بعداً اضافه می‌کنید در همین فهرست نمایش داده می‌شوند. موجودی هر قلم از سوابق عملیات آن محاسبه می‌شود.</p></div><div class="gx-actions"><a class="btn btn-white" href="../index.html">افزودن یا مدیریت کالاها ←</a></div></div></section>
+
 <section class="stat-grid">
 <article class="stat-card"><div class="stat-icon">▦</div><div><strong class="stat-value" id="total-products">—</strong><span class="stat-label">تعداد کالاها</span></div></article>
 <article class="stat-card"><div class="stat-icon">⌘</div><div><strong class="stat-value" id="total-categories">—</strong><span class="stat-label">دسته‌بندی‌ها</span></div></article>
@@ -19,8 +17,8 @@
 <article class="stat-card"><div class="stat-icon">↕</div><div><strong class="stat-value" id="total-movements">—</strong><span class="stat-label">کل عملیات</span></div></article>
 </section>
 <section class="panel">
-<div class="panel-head"><div><h2 class="panel-title"><span class="title-icon">▤</span> همه کارت‌ها</h2><p class="panel-subtitle" id="visible-cards-count">در حال بارگذاری…</p></div><div class="view-controls"><button class="btn btn-outline active" id="toggle-view" type="button">▦ نمایش کارتی</button><button class="btn btn-outline" id="table-view" type="button">▤ نمایش جدولی</button><button class="btn btn-outline" id="demo-generate" type="button" style="color:#155d59">⚙ ایجاد داده آزمایشی</button><button class="btn btn-outline" id="demo-delete" type="button" style="color:#b02a2a">🗑 حذف تمام اطلاعات آزمایشی</button><a class="btn btn-outline" href="../index.html?add=1" style="color:#155d59;text-decoration:none">＋ افزودن کارت جدید</a></div></div>
-<div class="inventory-tools"><label class="search-field"><span class="search-glyph">⌕</span><input id="search-cards" type="search" placeholder="نام کالا، شناسه، واحد یا دسته…" autocomplete="off"></label><select class="tool-select" id="category-select"><option value="">همه دسته‌ها</option></select><select class="tool-select" id="list-sort"><option value="name">نام کالا</option><option value="balance-desc">بیشترین موجودی</option><option value="balance-asc">کمترین موجودی</option><option value="id">شماره کارت</option></select></div>
+<div class="panel-head"><div><h2 class="panel-title"><span class="title-icon">▤</span> همه کارت‌ها</h2><p class="panel-subtitle" id="visible-cards-count">در حال بارگذاری…</p></div><div class="view-controls"><button class="btn btn-outline active" id="toggle-view" type="button">▦ نمایش کارتی</button><button class="btn btn-outline" id="table-view" type="button">▤ نمایش جدولی</button><button class="btn btn-outline" id="demo-generate" type="button" style="color:#8a6f3c">⚙ ایجاد داده آزمایشی</button><button class="btn btn-outline" id="demo-delete" type="button" style="color:#b02a2a">🗑 حذف تمام اطلاعات آزمایشی</button><a class="btn btn-outline" href="../index.html?add=1" style="color:#8a6f3c;text-decoration:none">＋ افزودن کارت جدید</a></div></div>
+<div class="inventory-tools"><label class="search-field"><span class="search-glyph">⌕</span><input id="search-cards" type="search" placeholder="نام کالا، شماره کارت، واحد یا دسته…" autocomplete="off"></label><select class="tool-select" id="category-select"><option value="">همه دسته‌ها</option></select><select class="tool-select" id="list-sort"><option value="name">نام کالا</option><option value="balance-desc">بیشترین موجودی</option><option value="balance-asc">کمترین موجودی</option><option value="id">شماره کارت</option></select></div>
 <div id="cards-list-container" class="product-grid"></div>
 <div id="cards-table-container" class="table-scroll" hidden><table class="ledger-table cards-ledger-table"><thead><tr><th>شناسه</th><th>نام کالا</th><th>دسته‌بندی</th><th>واحد</th><th>موجودی فعلی</th><th>تعداد عملیات</th><th>آخرین تاریخ عملیات</th><th>مشاهده</th></tr></thead><tbody id="cards-table-body"></tbody></table></div>
 <div class="ledger-footer"><span id="list-result-count">—</span><span>برای ورود به کارت، روی کالا یا گزینه «مشاهده کارت» کلیک کنید.</span></div>

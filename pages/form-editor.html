@@ -1,0 +1,57 @@
+<!doctype html><html lang="fa" dir="rtl"><head>
+<link rel="icon" href="../favicon.ico"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ویرایشگر سبک فرم‌ها</title><link rel="stylesheet" href="../css/premium.css"><style>
+body{background:#f7f6f3;color:#26241f}
+.fe-wrap{max-width:1280px;margin:12px auto;padding:0 16px}
+.fe-toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid #e7e3da;border-radius:14px;padding:11px 13px;margin:0 0 12px;box-shadow:0 4px 14px rgba(51,48,42,.05)}
+.fe-btn{border:1px solid #e2d7bd;background:#fff;border-radius:9px;padding:7px 12px;font-size:12px;cursor:pointer;color:#57534a;transition:all .15s ease}
+.fe-btn:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(51,48,42,.08);border-color:#c9b27e}
+.fe-btn.primary{background:#a8874f;border-color:#a8874f;color:#fff}
+.fe-btn.danger{color:#b05252;border-color:#eccccc}
+.fe-title{border:0;border-bottom:1px dashed #b3aca0;font-size:18px;font-weight:900;text-align:center;width:100%;background:transparent;font:inherit;outline:none;color:#26241f;padding:6px}
+.fe-sheet{background:#fff;border:1px solid #e7e3da;border-radius:14px;padding:18px;box-shadow:0 5px 16px rgba(51,48,42,.05);overflow:auto}
+.fe-table{width:100%;border-collapse:collapse;font-size:13px}
+.fe-table td{border:1px solid #57534a;padding:7px 9px;min-width:60px;vertical-align:top;outline:none;line-height:1.9}
+.fe-table td.selected{outline:2px solid #c9b27e;outline-offset:-2px}
+.fe-table td.no-border{border-color:transparent}
+.fe-table td[contenteditable]:focus{background:#faf6ea}
+.fe-colbar{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.fe-note{font-size:11.5px;color:#6d6a62;line-height:1.9;margin:10px 0 0}
+.fe-templates{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.fe-templates select{font:inherit;font-size:12.5px;border:1px solid #e2d7bd;border-radius:9px;padding:7px 10px;background:#fff}
+@media print{.no-print{display:none!important}body{background:#fff}.fe-sheet{border:0;box-shadow:none;padding:0}.fe-table td{border:1px solid #333}.fe-table td.selected{outline:none}}
+</style></head><body>
+<div id="page-hero" data-title="ویرایشگر سبک فرم‌ها" data-subtitle="ویرایش سریع فرم‌های جدولی و چاپی — افزودن ردیف/ستون، ادغام و تقسیم سلول، بخش امضا، ذخیره قالب و چاپ" data-icon="▭"></div>
+<div class="fe-wrap">
+  <div class="fe-toolbar no-print">
+    <button class="fe-btn" id="fe-add-row" type="button">＋ ردیف</button>
+    <button class="fe-btn" id="fe-del-row" type="button">− ردیف انتخابی</button>
+    <button class="fe-btn" id="fe-add-col" type="button">＋ ستون</button>
+    <button class="fe-btn" id="fe-del-col" type="button">− ستون انتخابی</button>
+    <button class="fe-btn" id="fe-merge-r" type="button">⇔ ادغام با سلول بعدی</button>
+    <button class="fe-btn" id="fe-merge-d" type="button">⇕ ادغام با ردیف بعدی</button>
+    <button class="fe-btn" id="fe-split" type="button">تقسیم سلول</button>
+    <button class="fe-btn" id="fe-wider" type="button">عرض ستون +</button>
+    <button class="fe-btn" id="fe-narrower" type="button">عرض ستون −</button>
+    <button class="fe-btn" id="fe-taller" type="button">ارتفاع ردیف +</button>
+    <button class="fe-btn" id="fe-borders" type="button">خطوط سلول</button>
+    <button class="fe-btn" id="fe-sign" type="button">بخش امضا</button>
+    <button class="fe-btn" id="fe-reset" type="button">فرم خالی جدید</button>
+  </div>
+  <div class="fe-sheet">
+    <input class="fe-title" id="fe-title" value="عنوان فرم" aria-label="عنوان فرم">
+    <div id="fe-table-host"></div>
+  </div>
+  <div class="fe-templates no-print">
+    <input id="fe-template-name" placeholder="نام قالب…" style="border:1px solid #e2d7bd;border-radius:9px;padding:7px 11px;font:inherit;font-size:12.5px;min-width:160px">
+    <button class="fe-btn primary" id="fe-save-template" type="button">ذخیره قالب</button>
+    <select id="fe-template-list" aria-label="قالب‌های ذخیره‌شده"><option value="">قالب‌های ذخیره‌شده…</option></select>
+    <button class="fe-btn" id="fe-load-template" type="button">بارگذاری</button>
+    <button class="fe-btn danger" id="fe-delete-template" type="button">حذف قالب</button>
+    <button class="fe-btn" id="fe-export" type="button">خروجی JSON</button>
+    <button class="fe-btn" id="fe-import" type="button">ورودی JSON</button>
+    <button class="fe-btn primary" id="fe-print" type="button">🖨 چاپ فرم</button>
+  </div>
+  <p class="fe-note no-print">راهنما: روی هر خانه کلیک کنید تا انتخاب شود و متن را مستقیم تایپ کنید؛ ابزارها روی خانه/ستون/ردیف انتخابی اثر می‌کنند. تغییر قالب، اطلاعات حسابداری و سوابق اسناد را تغییر نمی‌دهد — این ابزار فقط برای ساختار فرم‌های چاپی است. قالب‌ها در همین دستگاه ذخیره می‌شوند و با خروجی JSON قابل انتقال‌اند.</p>
+</div>
+<script type="module" src="../js/documents/form-editor.js"></script>
+<script type="module" src="../js/components/sidebar.js"></script></body></html>

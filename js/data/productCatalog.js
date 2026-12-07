@@ -562,7 +562,47 @@ export const productCatalog = [
           stock: 25,
           icon: "fas fa-jar",
         },
+        {
+          id: 71,
+          name: "روغن مایع",
+          category: "روغن",
+          unit: "کیلوگرم",
+          stock: 0,
+          icon: "fas fa-oil-can",
+        },
+        {
+          id: 72,
+          name: "آرد نان",
+          category: "غلات",
+          unit: "کیلوگرم",
+          stock: 0,
+          icon: "fas fa-bread-slice",
+        },
+        {
+          id: 73,
+          name: "لوبیا",
+          category: "حبوبات",
+          unit: "کیلوگرم",
+          stock: 0,
+          icon: "fas fa-seedling",
+        },
+        {
+          id: 74,
+          name: "سبزی",
+          category: "سبزیجات",
+          unit: "کیلوگرم",
+          stock: 0,
+          icon: "fas fa-leaf",
+        },
+        {
+          id: 75,
+          name: "پرتقال لیمویی",
+          category: "میوه",
+          unit: "کیلوگرم",
+          stock: 0,
+          icon: "fas fa-apple-alt",
+        },
 ];
 
 export const DEVELOPER_NAME = "رسول بهادران";
-export const CATALOG_VERSION = 1;
+export const CATALOG_VERSION = 2;

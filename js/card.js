@@ -103,7 +103,8 @@ const updateHeader = () => {
   document.getElementById("productCode").textContent =
     "PRD-" + toFa(String(currentCardId).padStart(3, "0"));
   document.getElementById("lastUpdateDate").textContent = todayFa();
-  document.getElementById("date-display").textContent = todayFa();
+  const dateEl = document.getElementById("page-hero-date") || document.getElementById("date-display");
+  if (dateEl) dateEl.textContent = todayFa();
 };
 
 const updateStats = () => {

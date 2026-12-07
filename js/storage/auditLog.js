@@ -1,16 +1,20 @@
 // موتور «تاریخچه تغییرات» — هر تغییر اطلاعاتی به‌صورت خودکار و بدون نیاز به ثبت دستی
-// با موارد زیر ثبت می‌شود: زمان دقیق، نام اپراتور، بخش، نوع عملیات، نام رکورد، فیلد،
+// با موارد زیر ثبت می‌شود: زمان دقیق، نام حسابدار، بخش، نوع عملیات، نام رکورد، فیلد،
 // مقدار قبلی، مقدار جدید، شماره مدرک مرتبط و نتیجه (موفق/ناموفق با علت).
 // سابقه ممیزی قابل ویرایش یا حذف توسط کاربر عادی نیست و حتی پس از اصلاح یا معکوس‌شدن
 // یک تغییر، سابقه قبلی باقی می‌ماند.
 
-export const OPERATOR_KEY = "accounting-operator-name";
-export function getOperatorName() {
-  try { return localStorage.getItem(OPERATOR_KEY) || "اپراتور سامانه"; } catch { return "اپراتور سامانه"; }
+export const ACCOUNTANT_KEY = "accounting-accountant-name";
+export function getAccountantName() {
+  try { return localStorage.getItem(ACCOUNTANT_KEY) || localStorage.getItem("accounting-operator-name") || "حسابدار سامانه"; } catch { return "حسابدار سامانه"; }
 }
-export function setOperatorName(name) {
-  try { localStorage.setItem(OPERATOR_KEY, String(name || "").trim() || "اپراتور سامانه"); } catch {}
+export function setAccountantName(name) {
+  try { localStorage.setItem(ACCOUNTANT_KEY, String(name || "").trim() || "حسابدار سامانه"); } catch {}
 }
+// نام‌های فنی قدیمی فقط برای سازگاری ماژول داده نگه داشته شده‌اند؛ در رابط کاربری نمایش داده نمی‌شوند.
+export const OPERATOR_KEY = ACCOUNTANT_KEY;
+export const getOperatorName = getAccountantName;
+export const setOperatorName = setAccountantName;
 
 const nowFa = () => new Intl.DateTimeFormat("fa-IR", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date());
 const fa = (n) => new Intl.NumberFormat("fa-IR").format(Number(n) || 0);
@@ -55,7 +59,7 @@ function entry(base) {
   return {
     ts: new Date().toISOString(),
     tsFa: nowFa(),
-    operator: getOperatorName(),
+    accountant: getAccountantName(),
     section: base.section || "",
     page: base.page || "",
     op: base.op || "ویرایش",

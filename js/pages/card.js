@@ -1,3 +1,4 @@
+import { showFlash } from "../components/flash.js";
 import {
   getInventoryOverview,
   importLegacyLocalStorage,
@@ -23,6 +24,7 @@ import {
 
 const $ = (selector) => document.querySelector(selector);
 const digits = (s) => String(s ?? "").replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+const faDigits = (s) => String(s ?? "").replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 const params = new URLSearchParams(window.location.search);
 const productId = Number(params.get("id"));
 let product = null;
@@ -34,12 +36,7 @@ let currentPage = 1;
 const PAGE_SIZE = 15;
 
 function toast(message, type = "success") {
-  const region = $("#toast-region");
-  const node = document.createElement("div");
-  node.className = `toast ${type}`;
-  node.textContent = message;
-  region.append(node);
-  window.setTimeout(() => node.remove(), 3800);
+  showFlash(message, type === "error" ? "error" : "success", type === "error" ? 12000 : 6000);
 }
 function isVoided(row) {
   return Boolean(row.voided || row.status === "voided");
@@ -110,13 +107,23 @@ function renderStats() {
   $("#card-stock-chip").textContent = `موجودی: ${formatAmount(balance)} ${product.unit}`;
   $("#visible-rows").textContent = `نمایش ${formatAmount(visibleTransactions().length, 0)} از ${formatAmount(transactions.length, 0)} عملیات`;
 }
+function productIcon(item) {
+  const name = String(item?.name || "");
+  const rules = [
+    [/آب معدنی|آب آشامیدنی/,"🧴"],[/مرغ/,"🍗"],[/گوشت/,"🥩"],[/ماهی|تن ماهی/,"🐟"],
+    [/برنج/,"🍚"],[/آرد|نان/,"🍞"],[/شیر|ماست|پنیر|دوغ/,"🥛"],[/تخم مرغ/,"🥚"],
+    [/روغن/,"🫗"],[/سیب زمینی/,"🥔"],[/پیاز/,"🧅"],[/گوجه/,"🍅"],[/خیار/,"🥒"],
+    [/هویج/,"🥕"],[/انگور/,"🍇"],[/موز/,"🍌"],[/زعفران/,"🌺"],[/چای/,"🍵"],[/قهوه|نسکافه/,"☕"]
+  ];
+  return rules.find(([pattern]) => pattern.test(name))?.[1] || item?.symbol || "📦";
+}
 function renderHeader() {
   document.title = `کارت ${product.name} | سامانه حسابداری`;
   $("#card-name").textContent = product.name;
   $("#card-category").textContent = product.category || "بدون دسته‌بندی";
   $("#card-code").textContent = `${formatAmount(cardNumber, 0)} · واحد: ${product.unit}`;
-  $("#operation-unit").textContent = product.unit;
-  $("#card-symbol").textContent = product.symbol || "📦";
+  const operationUnit = $("#operation-unit"); if (operationUnit) operationUnit.textContent = product.unit;
+  $("#card-symbol").textContent = productIcon(product);
   $("#card-today").textContent = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { dateStyle: "full" }).format(new Date());
   document.querySelectorAll("[data-developer]").forEach((node) => { node.textContent = DEVELOPER_NAME; });
 }
@@ -145,7 +152,7 @@ function renderTable() {
       if (isVoided(row)) tr.className = "voided-row";
       appendCell(tr, formatAmount(index + 1, 0));
       appendCell(tr, formatOperationDate(row.date));
-      appendCell(tr, row.documentNumber || row.doc || "—");
+      appendCell(tr, faDigits(row.documentNumber || row.doc || "—"));
       appendCell(tr, row.section || "انبار اصلی");
       appendCell(tr, !isVoided(row) && row.type === "in" ? formatAmount(row.amount) : "—", "amount-in");
       appendCell(tr, !isVoided(row) && row.type === "out" ? formatAmount(row.amount) : "—", "amount-out");
@@ -240,7 +247,7 @@ function openTransactionDialog(row = null) {
   $("#transaction-dialog-title").textContent = row ? "ویرایش عملیات ثبت‌شده" : "ثبت عملیات جدید";
   editingOriginalDate = row ? row.date : "";
   $("#operation-date").value = row ? operationDateForInput(row.date) : isoToJalaliInput(todayISO());
-  $("#operation-doc").value = row?.documentNumber || row?.doc || "";
+  $("#operation-doc").value = faDigits(row?.documentNumber || row?.doc || "");
   $("#operation-type").value = row?.type === "out" ? "out" : "in";
   $("#operation-amount").value = row?.amount ?? "";
   $("#operation-section").value = row?.section || "انبار اصلی";
@@ -377,94 +384,42 @@ $("#transaction-search").addEventListener("input", renderTable);
 $("#transaction-type-filter").addEventListener("change", renderTable);
 $("#refresh-card-btn").addEventListener("click", () => refresh().then(() => toast("اطلاعات تازه شد.")).catch(showError));
 
+// ناوبری چهارجهته بین فیلدهای فرم عملیات؛ حرکت نشانگر متن در میانه مقدار حفظ می‌شود.
+$("#transaction-form").addEventListener("keydown", (event) => {
+  if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+  const target = event.target;
+  if (!target || target.tagName !== "INPUT" || target.type === "checkbox" || target.type === "radio") return;
+  if (target.value && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+    const caret = target.selectionStart ?? 0;
+    if (caret > 0 && caret < target.value.length) return;
+  }
+  const currentField = target.closest(".field");
+  if (!currentField) return;
+  const current = currentField.getBoundingClientRect();
+  const cx = current.left + current.width / 2, cy = current.top + current.height / 2;
+  const candidates = [...$("#transaction-form").querySelectorAll(".field")].filter((field) => field !== currentField && field.querySelector("input,select,textarea"));
+  const scored = candidates.map((field) => {
+    const r = field.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const dx = x - cx, dy = y - cy;
+    const primary = event.key === "ArrowLeft" ? -dx : event.key === "ArrowRight" ? dx : event.key === "ArrowUp" ? -dy : dy;
+    const secondary = event.key === "ArrowLeft" || event.key === "ArrowRight" ? Math.abs(dy) : Math.abs(dx);
+    return { field, score: primary > 2 ? primary * 1000 + secondary : Infinity };
+  }).sort((a, b) => a.score - b.score);
+  const next = scored[0]?.field?.querySelector("input,select,textarea");
+  if (!next || !Number.isFinite(scored[0].score)) return;
+  event.preventDefault();
+  target.dispatchEvent(new Event("change", { bubbles: true }));
+  next.focus();
+  if (next.select && next.tagName === "INPUT") next.select();
+});
 // نمایش/مخفی‌کردن تاریخ ثبت سیستمی — در چاپ هم فقط وقتی فعال باشد نمایش داده می‌شود.
 $("#show-registration").addEventListener("change", (event) => {
   document.body.classList.toggle("show-registration", event.target.checked);
 });
 
-// ---------- تنظیمات چاپ درون‌صفحه‌ای با پیش‌نمایش زنده ----------
-const PAPER_MM = { A4: 210, A3: 297, A5: 148, Letter: 216, Legal: 216 };
-function printSettings() {
-  return {
-    orientation: $("#print-orientation").value,
-    paper: $("#print-paper").value,
-    margin: Number($("#print-margin").value) || 9,
-    fontSize: Number($("#print-font-size").value) || 13,
-    title: $("#print-title").checked,
-    footer: $("#print-footer").checked,
-  };
-}
-function applyPrintStyle() {
-  const cfg = printSettings();
-  let style = document.getElementById("dynamic-print-style");
-  if (!style) { style = document.createElement("style"); style.id = "dynamic-print-style"; document.head.append(style); }
-  style.textContent = "@media print{@page{size:" + cfg.paper + " " + cfg.orientation + ";margin:" + cfg.margin + "mm}" +
-    ".ledger-table{font-size:" + cfg.fontSize + "px!important}" +
-    ".ledger-table th,.ledger-table td{border:1px solid #d9e2e9!important}}" +
-    "body.print-title-enabled .topbar{display:flex}";
-}
-function updatePrintPreview() {
-  const cfg = printSettings();
-  const paperEl = $("#print-preview-paper");
-  const wrap = paperEl?.parentElement;
-  if (!paperEl || !wrap) return;
-  paperEl.className = "print-paper " + cfg.orientation;
-  const shortSide = PAPER_MM[cfg.paper] || 210;
-  const longSide = shortSide * 1.414;
-  const w = cfg.orientation === "landscape" ? longSide : shortSide;
-  const h = cfg.orientation === "landscape" ? shortSide : longSide;
-  paperEl.style.width = w + "mm";
-  paperEl.style.minHeight = h + "mm";
-  paperEl.style.padding = cfg.margin + "mm";
-  paperEl.style.fontSize = cfg.fontSize + "px";
-  const source = document.querySelector(".ledger-table");
-  if (source) {
-    const clone = source.cloneNode(true);
-    clone.removeAttribute("id");
-    clone.querySelectorAll(".no-print").forEach((el) => el.remove());
-    paperEl.replaceChildren(clone);
-  }
-  // مقیاس پیش‌نمایش برای دیدن کل کاغذ در همان صفحه
-  requestAnimationFrame(() => {
-    const available = wrap.clientWidth - 20;
-    const paperPx = paperEl.offsetWidth;
-    const scale = Math.min(1, available / paperPx);
-    paperEl.style.transform = "scale(" + scale + ")";
-    paperEl.style.transformOrigin = "top right";
-    paperEl.style.marginBottom = (h * 3.78 * (scale - 1)) + "px";
-  });
-}
-$("#print-card-btn").addEventListener("click", () => {
-  const panel = $("#print-panel");
-  panel.hidden = false;
-  panel.scrollIntoView({ behavior: "smooth", block: "start" });
-  document.body.classList.toggle("print-title-enabled", $("#print-title").checked);
-  document.body.classList.toggle("print-footer-enabled", $("#print-footer").checked);
-  applyPrintStyle();
-  updatePrintPreview();
-});
-$("#close-print-panel").addEventListener("click", () => { $("#print-panel").hidden = true; });
-["print-orientation", "print-paper", "print-margin", "print-font-size"].forEach((id) => {
-  document.getElementById(id).addEventListener("change", () => { applyPrintStyle(); updatePrintPreview(); });
-});
-["print-title", "print-footer"].forEach((id) => {
-  document.getElementById(id).addEventListener("change", () => {
-    document.body.classList.toggle("print-title-enabled", $("#print-title").checked);
-    document.body.classList.toggle("print-footer-enabled", $("#print-footer").checked);
-    applyPrintStyle();
-  });
-});
-$("#confirm-print").addEventListener("click", () => { applyPrintStyle(); window.print(); });
-window.addEventListener("resize", () => { if (!$("#print-panel").hidden) updatePrintPreview(); });
-
-// ورود عدد با نمایش ارقام فارسی در فرم ویرایش عملیات
-["operation-amount", "operation-doc"].forEach((id) => {
-  import("../utils/persianInput.js").then((m) => m.attachPersianNumberInput(document.getElementById(id))).catch(() => {});
-});
-// پیکر شمسی روی تاریخ عملیات
-import("../utils/persianDatePicker.js").then((m) => m.attachDatePicker(document.getElementById("operation-date"))).catch(() => {});
-
-window.addEventListener("afterprint",()=>document.body.classList.remove("print-title-enabled","print-footer-enabled"));
+// چاپ کارت از مسیر استاندارد مرورگر؛ پیش‌نمایش و جهت کاغذ در پنجره چاپ تنظیم می‌شود.
+$("#print-card-btn").addEventListener("click", () => window.print());
 
 
 init().catch(showError);

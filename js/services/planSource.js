@@ -4,8 +4,10 @@ export const PLAN_STATUSES = ["پیش‌نویس", "فعال", "استفاده �
 const KEY = "accounting-weekly-plans-by-season-v1";
 const SEASONS = ["بهار", "تابستان", "پاییز", "زمستان"];
 
+import { readAndMigratePlans } from "./planSchema.js";
 function readPlans() {
-  try { const x = JSON.parse(localStorage.getItem(KEY) || "null"); return x && typeof x === "object" ? x : {}; } catch { return {}; }
+  const x = readAndMigratePlans();
+  return x && typeof x === "object" ? x : {};
 }
 function usable(plan) {
   return Boolean(plan && Array.isArray(plan.items) && plan.items.length && (plan.status === "تأییدشده" || plan.status === "فعال"));

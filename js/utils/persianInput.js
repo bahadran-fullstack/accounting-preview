@@ -19,5 +19,7 @@ export function attachPersianNumberInput(el) {
   if (el.value) convert();
 }
 export function attachPersianNumberInputs(root = document) {
-  root.querySelectorAll("input[data-fa-numeric], input[inputmode='numeric']").forEach(attachPersianNumberInput);
+  const selector = "input[data-fa-numeric], input[inputmode='numeric'], input[inputmode='decimal'], input[inputmode='tel']";
+  if (root.matches?.(selector)) attachPersianNumberInput(root);
+  root.querySelectorAll?.(selector).forEach(attachPersianNumberInput);
 }

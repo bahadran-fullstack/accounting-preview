@@ -6,6 +6,13 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(Number(n) || 0);
 
 let registry = [];
 let query = "";
+let typeFilter = "";
+
+// شماره پیشنهادی مدرک بعدی: آخرین شماره عددی ثبت‌شده + ۱ (مثلاً ۳۶۹ → ۳۷۰)
+function nextSuggestedNumber() {
+  const numeric = registry.map((r) => Number(r.number)).filter((n) => Number.isFinite(n) && n > 0);
+  return numeric.length ? Math.max(...numeric) + 1 : 1;
+}
 
 function refUrlFor(record) {
   if (record.refUrl) return record.refUrl;
@@ -45,7 +52,10 @@ function render() {
   const body = $("#doc-body");
   body.replaceChildren();
   const q = query.trim();
-  const rows = registry.filter((r) => !q || [r.number, r.date, r.type, r.unit, r.status].some((v) => String(v || "").includes(q)));
+  const rows = registry.filter((r) => {
+    if (typeFilter && r.type !== typeFilter) return false;
+    return !q || [r.number, r.date, r.type, r.unit, r.status].some((v) => String(v || "").includes(q));
+  });
   rows.forEach((r) => {
     const tr = document.createElement("tr");
     const numTd = document.createElement("td");
@@ -79,7 +89,37 @@ function render() {
     tr.append(td);
     body.append(tr);
   }
-  $("#count-note").textContent = fa(registry.length) + " شماره مدرک ثبت‌شده در کل سامانه";
+  $("#count-note").textContent = fa(registry.length) + " شماره مدرک ثبت‌شده در کل سامانه — ظرفیت نامحدود";
+  // شماره پیشنهادی بعدی + فیلتر نوع سند + دکمه چاپ — دفتر مرکزی مشترک همه عملیات حسابداری
+  let chip = $("#next-number-chip");
+  if (!chip) {
+    chip = document.createElement("span");
+    chip.id = "next-number-chip";
+    chip.className = "page-hero-date";
+    chip.title = "دفتر مرکزی شماره مدرک — مشترک بین حواله، رسید دریافت، قبض واگذاری، خریداری از شهر و اسناد خواربار و پوشاک";
+    const search = $("#doc-search");
+    if (search && search.parentElement) search.parentElement.append(chip);
+  }
+  chip.textContent = "شماره پیشنهادی مدرک بعدی: " + fa(nextSuggestedNumber());
+  const search = $("#doc-search");
+  if (search && !$("#doc-type-filter")) {
+    const filter = document.createElement("select");
+    filter.id = "doc-type-filter";
+    filter.className = "tool-select";
+    filter.setAttribute("aria-label", "فیلتر بر اساس نوع سند");
+    filter.add(new Option("همه انواع سند", ""));
+    [...new Set(registry.map((r) => r.type).filter(Boolean))].sort().forEach((type) => filter.add(new Option(type, type)));
+    filter.value = typeFilter;
+    filter.addEventListener("change", () => { typeFilter = filter.value; render(); });
+    search.after(filter);
+    const printBtn = document.createElement("button");
+    printBtn.type = "button";
+    printBtn.className = "btn btn-outline";
+    printBtn.id = "doc-print-btn";
+    printBtn.textContent = "🖨 چاپ دفتر";
+    printBtn.addEventListener("click", () => window.print());
+    filter.after(printBtn);
+  }
 }
 
 $("#doc-search").addEventListener("input", (e) => { query = e.target.value; render(); });

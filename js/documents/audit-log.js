@@ -1,7 +1,7 @@
 // صفحه «تاریخچه تغییرات» — جستجو و فیلتر بر اساس تاریخ، کاربر، بخش، نوع عملیات و شماره مدرک؛
 // خروجی CSV/Excel و چاپ. داده‌ها فقط خوانده می‌شوند (سابقه ممیزی قابل ویرایش نیست).
 import { listAuditEntries } from "../storage/indexeddb.js";
-import { getOperatorName, setOperatorName, OPERATOR_KEY } from "../storage/auditLog.js";
+import { getAccountantName, setAccountantName } from "../storage/auditLog.js";
 import { jalaliInputToISO } from "../services/inventory.js";
 import { attachDatePicker } from "../utils/persianDatePicker.js";
 import { showFlash } from "../components/flash.js";
@@ -13,10 +13,10 @@ let rows = [];
 
 document.querySelectorAll("[data-jdate]").forEach(attachDatePicker);
 
-$("#operator-name").value = getOperatorName();
-$("#save-operator").addEventListener("click", () => {
-  setOperatorName($("#operator-name").value);
-  showFlash("نام اپراتور فعال ذخیره شد؛ از این پس در تاریخچه تغییرات با همین نام ثبت می‌شود.", "success");
+$("#accountant-name").value = getAccountantName();
+$("#save-accountant").addEventListener("click", () => {
+  setAccountantName($("#accountant-name").value);
+  showFlash("نام حسابدار فعال ذخیره شد؛ از این پس در تاریخچه تغییرات با همین نام ثبت می‌شود.", "success");
 });
 
 async function load() {
@@ -31,21 +31,21 @@ async function load() {
 }
 function fillFilters() {
   const sections = [...new Set(rows.map((r) => r.section).filter(Boolean))].sort();
-  const operators = [...new Set(rows.map((r) => r.operator).filter(Boolean))].sort();
+  const accountants = [...new Set(rows.map((r) => r.accountant || r.operator).filter(Boolean))].sort();
   $("#f-section").innerHTML = '<option value="">همه بخش‌ها</option>' + sections.map((x) => `<option>${x}</option>`).join("");
-  $("#f-operator").innerHTML = '<option value="">همه اپراتورها</option>' + operators.map((x) => `<option>${x}</option>`).join("");
+  $("#f-accountant").innerHTML = '<option value="">همه حسابداران</option>' + accountants.map((x) => `<option>${x}</option>`).join("");
 }
 function filtered() {
   const from = digits($("#f-from").value), to = digits($("#f-to").value);
   const fromIso = jalaliInputToISO(from), toIso = jalaliInputToISO(to);
-  const section = $("#f-section").value.trim(), operator = $("#f-operator").value.trim();
+  const section = $("#f-section").value.trim(), accountant = $("#f-accountant").value.trim();
   const op = $("#f-op").value.trim(), doc = digits($("#f-doc").value).trim();
   const q = $("#f-q").value.trim().toLocaleLowerCase("fa");
   return rows.filter((r) => {
     if (fromIso && String(r.ts || "") < fromIso) return false;
     if (toIso && String(r.ts || "").slice(0, 10) > toIso) return false;
     if (section && r.section !== section) return false;
-    if (operator && r.operator !== operator) return false;
+    if (accountant && (r.accountant || r.operator) !== accountant) return false;
     if (op && !String(r.op || "").includes(op.replace(" (سند معکوس)", ""))) return false;
     if (doc && digits(r.docNumber || "") !== doc) return false;
     if (q) {
@@ -65,7 +65,7 @@ function render() {
     time.textContent = r.tsFa || String(r.ts || "").replace("T", " ").slice(0, 19);
     tr.append(time);
     const opCell = document.createElement("td");
-    opCell.textContent = r.operator || "—";
+    opCell.textContent = r.accountant || r.operator || "—";
     tr.append(opCell);
     const sec = document.createElement("td");
     sec.textContent = r.section || "—";
@@ -107,7 +107,7 @@ function render() {
   $("#audit-count").textContent = `${fa(list.length)} ردیف از ${fa(rows.length)} ردیف ثبت‌شده`;
 }
 
-["f-from", "f-to", "f-section", "f-operator", "f-op", "f-doc", "f-q"].forEach((id) => {
+["f-from", "f-to", "f-section", "f-accountant", "f-op", "f-doc", "f-q"].forEach((id) => {
   document.getElementById(id).addEventListener("input", render);
   document.getElementById(id).addEventListener("change", render);
 });
@@ -115,9 +115,9 @@ $("#btn-refresh").addEventListener("click", load);
 $("#btn-print").addEventListener("click", () => window.print());
 $("#btn-csv").addEventListener("click", () => {
   const list = filtered();
-  const header = ["زمان", "اپراتور", "بخش", "صفحه", "عملیات", "رکورد", "فیلد", "مقدار قبلی", "مقدار جدید", "شماره مدرک", "نتیجه", "جزئیات"];
+  const header = ["زمان", "حسابدار", "بخش", "صفحه", "عملیات", "رکورد", "فیلد", "مقدار قبلی", "مقدار جدید", "شماره مدرک", "نتیجه", "جزئیات"];
   const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-  const lines = [header.map(esc).join(",")].concat(list.map((r) => [r.tsFa || r.ts, r.operator, r.section, r.page, r.op, r.record, r.field, r.oldValue, r.newValue, r.docNumber, r.ok === 0 ? "ناموفق" : "موفق", r.detail].map(esc).join(",")));
+  const lines = [header.map(esc).join(",")].concat(list.map((r) => [r.tsFa || r.ts, r.accountant || r.operator, r.section, r.page, r.op, r.record, r.field, r.oldValue, r.newValue, r.docNumber, r.ok === 0 ? "ناموفق" : "موفق", r.detail].map(esc).join(",")));
   const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);

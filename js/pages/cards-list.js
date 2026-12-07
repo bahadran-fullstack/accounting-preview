@@ -1,5 +1,5 @@
 import { getInventoryOverview, formatAmount, formatOperationDate, DEVELOPER_NAME } from "../services/inventory.js";
-import { generateDemoTransactions, deleteAllDemoTransactions, countDemoTransactions, updateProduct } from "../storage/indexeddb.js";
+import { generateDemoTransactions, deleteAllDemoTransactions, countDemoTransactions, updateProduct, getAllProducts, getCardStatistics, ensureReserveSlots, createProductUsingReserveSlot } from "../storage/indexeddb.js";
 import { showFlash } from "../components/flash.js";
 const $toast = (message, type = "success") => {
   let region = document.querySelector("#toast-region");
@@ -13,7 +13,7 @@ const $toast = (message, type = "success") => {
 };
 import { normalizePersian, comparePersian, searchPersian } from "../utils/persianText.js";
 const $ = (selector) => document.querySelector(selector);
-const state = { products: [], query: "", category: "", sort: "name", view: "grid" };
+const state = { products: [], archivedProducts: [], reservedCount: 0, archivedFilter: "active", query: "", category: "", sort: "name", view: "grid" };
 function fa(value) { return String(value ?? "").replace(/\d/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]); }
 function linkFor(product) { return `../card.html?id=${encodeURIComponent(product.id)}`; }
 function productIcon(product) { const n=String(product.name||''); const rules=[[/انگور/,'🍇'],[/گوجه/,'🍅'],[/سیب زمینی/,'🥔'],[/پیاز/,'🧅'],[/برنج/,'🍚'],[/مرغ/,'🍗'],[/گوشت/,'🥩'],[/شیر/,'🥛'],[/روغن/,'🫗'],[/نمک/,'🧂'],[/موز/,'🍌'],[/پرتقال/,'🍊'],[/خیار/,'🥒'],[/هویج/,'🥕'],[/نان|آرد/,'🍞'],[/چای/,'🍵'],[/قهوه/,'☕'],[/دوغ/,'🥛'],[/زعفران/,'🌺'],[/آب معدنی/,'🧴']]; return rules.find(([r])=>r.test(n))?.[1]||product.symbol||'📦'; }
@@ -55,12 +55,20 @@ function tableRow(product) {
     const edit = document.createElement("button"); edit.className = "mini-action"; edit.type = "button"; edit.textContent = "ویرایش";
     edit.addEventListener("click", () => openProductEditor(product));
     actions.append(edit);
+    if (product.archived) {
+      const restore = document.createElement("button"); restore.className = "mini-action"; restore.type = "button"; restore.textContent = "بازگردانی";
+      restore.addEventListener("click", () => unarchiveProduct(product));
+      actions.append(restore);
+    }
   }
   tr.append(actions); return tr;
 }
 function filteredProducts() {
   const query = normalizePersian(state.query);
-  let rows = state.products.filter((item) => {
+  const source = state.archivedFilter === "archived" ? state.archivedProducts
+    : state.archivedFilter === "all" ? [...state.products, ...state.archivedProducts]
+    : state.products;
+  let rows = source.filter((item) => {
     const search = [item.name, item.category, item.unit, item.id].some((value) => searchPersian(value, query));
     return search && (!state.category || item.category === state.category);
   });
@@ -82,22 +90,143 @@ function render() {
   $("#visible-cards-count").textContent = `نمایش ${fa(rows.length)} از ${fa(state.products.length)} کالا`;
   $("#list-result-count").textContent = `نتیجه جستجو: ${fa(rows.length)} قلم`;
 }
-async function init() {
+async function loadArchiveAndReserve() {
+  try {
+    await ensureReserveSlots().catch(() => {});
+    const all = await getAllProducts();
+    const archived = all.filter((item) => item.archived && !item.reserved);
+    const withStats = [];
+    for (const item of archived) {
+      try {
+        const stats = await getCardStatistics(item.id);
+        withStats.push({ ...item, balance: stats.currentStock, transactionCount: stats.transactionCount, lastActivity: "", status: stats.currentStock > 0 ? "ok" : "empty" });
+      } catch { withStats.push({ ...item, balance: 0, transactionCount: 0, lastActivity: "", status: "empty" }); }
+    }
+    state.archivedProducts = withStats;
+    state.reservedCount = all.filter((item) => item.reserved).length;
+    renderReserveSection();
+  } catch (error) { console.warn("بایگانی/ظرفیت ذخیره", error); }
+}
+
+// ---------- کارت‌های ذخیره: ظرفیت آمادهٔ کارت‌های جدید (بخش مینیمال انتهای فهرست) ----------
+function renderReserveSection() {
+  let host = document.querySelector("#reserve-section");
+  if (!host) {
+    host = document.createElement("section");
+    host.id = "reserve-section";
+    host.style.cssText = "max-width:1440px;margin:6px auto 26px;padding:10px 16px;border:1px dashed #e2d7bd;border-radius:14px;background:#fbfaf7;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap";
+    const main = document.querySelector("main.page-wrap") || document.body;
+    main.append(host);
+  }
+  const label = document.createElement("span");
+  label.style.cssText = "font-size:12px;color:#6d6a62";
+  label.textContent = `کارت‌های ذخیره — ${fa(state.reservedCount)} ظرفیت آماده (در فهرست اصلی نمایش داده نمی‌شوند و برای ایجاد کارت جدید استفاده می‌شوند)`;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn btn-outline";
+  btn.id = "add-card-reserve-btn";
+  btn.textContent = "＋ افزودن کارت جدید";
+  btn.addEventListener("click", openNewCardDialog);
+  host.replaceChildren(label, btn);
+  // دکمه افزودن بالای صفحه (Hero) هم به همین گفت‌وگو وصل می‌شود
+  const heroSlot = document.querySelector("#page-hero .hero-actions-slot a");
+  if (heroSlot) {
+    const heroBtn = document.createElement("button");
+    heroBtn.type = "button";
+    heroBtn.className = "btn btn-white";
+    heroBtn.textContent = "＋ افزودن کارت جدید";
+    heroBtn.addEventListener("click", openNewCardDialog);
+    heroSlot.replaceWith(heroBtn);
+  }
+}
+
+function openNewCardDialog() {
+  let dialog = document.querySelector("#new-card-dialog");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "new-card-dialog";
+    dialog.innerHTML = `<div class="dialog-head"><h3>افزودن کارت جدید (از ظرفیت کارت‌های ذخیره)</h3><button type="button" class="dialog-close" aria-label="بستن">×</button></div>
+      <form method="dialog" class="dialog-body"><div class="form-grid">
+        <div class="field full"><label>نام کارت *</label><input name="name" required placeholder="نام دقیق قلم"></div>
+        <div class="field"><label>دسته‌بندی</label><input name="category" value="سایر"></div>
+        <div class="field"><label>واحد *</label><select name="unit"><option>کیلوگرم</option><option>گرم</option><option>عدد</option><option>لیتر</option><option>بطری</option><option>قوطی</option><option>بسته</option><option>شیشه</option><option>کیسه</option></select></div>
+        <div class="field full"><label>موجودی افتتاحیه (اختیاری)</label><input name="initialStock" inputmode="decimal" value="۰"><span class="field-hint">شماره کارت از ظرفیت کارت‌های ذخیره اختصاص می‌یابد و در کل سامانه یکتا می‌ماند.</span></div>
+      </div><div class="dialog-actions"><button class="btn btn-outline" type="button" value="cancel">انصراف</button><button class="btn btn-teal" type="submit" value="ok">ایجاد کارت</button></div></form>`;
+    document.body.append(dialog);
+    dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close("cancel"));
+  }
+  dialog.showModal();
+  dialog.addEventListener("close", async () => {
+    if (dialog.returnValue !== "ok") return;
+    const digitsOf = (v) => String(v ?? "").replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[,٫]/g, ".");
+    const name = dialog.querySelector('[name="name"]').value.trim();
+    const category = dialog.querySelector('[name="category"]').value.trim() || "سایر";
+    const unit = dialog.querySelector('[name="unit"]').value;
+    const stock = Number(digitsOf(dialog.querySelector('[name="initialStock"]').value)) || 0;
+    if (!name) { showFlash("نام کارت الزامی است.", "error"); return; }
+    try {
+      const created = await createProductUsingReserveSlot({ name, category, unit, stock, initialStock: stock });
+      showFlash(`کارت «${created.name}» با شماره ${fa(created.id)} از ظرفیت کارت‌های ذخیره ساخته شد.`, "success");
+      await load(); await loadArchiveAndReserve();
+    } catch (error) {
+      showFlash("ایجاد کارت ناموفق بود: " + (error?.message || error), "error", 0);
+    }
+  }, { once: true });
+}
+
+// ---------- بازگردانی کارت بایگانی‌شده (بدون حذف سوابق) ----------
+async function unarchiveProduct(product) {
+  try {
+    await updateProduct(product.id, { archived: false, status: "فعال" });
+    showFlash(`کارت «${product.name}» از بایگانی بازگشت و در فهرست فعال دیده می‌شود.`, "success");
+    await load(); await loadArchiveAndReserve();
+  } catch (error) {
+    showFlash("بازگردانی ناموفق بود: " + (error?.message || error), "error", 0);
+  }
+}
+
+async function load() {
   const overview = await getInventoryOverview(); state.products = [...overview.products].sort((a,b)=>String(a.name).localeCompare(String(b.name),"fa"));
   $("#total-products").textContent = formatAmount(overview.stats.products,0);
   $("#total-categories").textContent = formatAmount(overview.stats.categories,0);
   $("#zero-stock").textContent = formatAmount(overview.products.filter(p=>p.balance<=0).length,0);
   $("#total-movements").textContent = formatAmount(overview.stats.totalTransactions,0);
-  $("#date-display").textContent = new Intl.DateTimeFormat("fa-IR-u-ca-persian",{dateStyle:"full"}).format(new Date());
-  [...new Set(state.products.map(p=>p.category).filter(Boolean))].sort(comparePersian).forEach(name=>$("#category-select").add(new Option(name,name)));
-  document.querySelectorAll("[data-developer]").forEach(node=>node.textContent=DEVELOPER_NAME);
+  const dateEl = $("#page-hero-date") || $("#date-display");
+  if (dateEl) dateEl.textContent = new Intl.DateTimeFormat("fa-IR-u-ca-persian",{dateStyle:"full"}).format(new Date());
+  const categorySelect = $("#category-select");
+  categorySelect.replaceChildren(new Option("همه دسته‌ها",""));
+  [...new Set(state.products.map(p=>p.category).filter(Boolean))].sort(comparePersian).forEach(name=>categorySelect.add(new Option(name,name)));
+  await loadArchiveAndReserve();
   render();
+}
+
+async function init() {
+  document.querySelectorAll("[data-developer]").forEach(node=>node.textContent=DEVELOPER_NAME);
+  const filter = document.createElement("select");
+  filter.id = "archive-filter"; filter.className = "tool-select"; filter.setAttribute("aria-label","نمایش کارت‌های بایگانی");
+  [["active","کارت‌های فعال"],["archived","فقط بایگانی‌شده"],["all","همه (فعال + بایگانی)"]].forEach(([value,label])=>filter.add(new Option(label,value)));
+  filter.value = state.archivedFilter;
+  filter.addEventListener("change",()=>{state.archivedFilter=filter.value;render();});
+  $("#list-sort").after(filter);
+  await load();
 }
 $("#search-cards").addEventListener("input",event=>{state.query=event.target.value;render();});
 $("#category-select").addEventListener("change",event=>{state.category=event.target.value;render();});
 $("#list-sort").addEventListener("change",event=>{state.sort=event.target.value;render();});
 $("#toggle-view").addEventListener("click",()=>{state.view="grid";render();});
 $("#table-view").addEventListener("click",()=>{state.view="table";render();});
+// به‌روزرسانی واکنشی بین بخش‌ها و صفحات (بدون نیاز به Restart)
+let reloadTimer = null;
+const scheduleReload = () => { clearTimeout(reloadTimer); reloadTimer = setTimeout(async () => { try { await load(); } catch {} }, 250); };
+window.addEventListener("accounting:data-changed", (event) => { if (event.detail?.op !== "foods") scheduleReload(); });
+try {
+  let lastStamp = localStorage.getItem("accounting-data-stamp") || "";
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    const stamp = localStorage.getItem("accounting-data-stamp") || "";
+    if (stamp !== lastStamp) { lastStamp = stamp; scheduleReload(); }
+  });
+} catch {}
 init().catch(error=>{console.error(error);$("#visible-cards-count").textContent=error.message||"خطا";const empty=document.createElement("div");empty.className="no-results";empty.textContent=error.message||"امکان بارگذاری فهرست وجود ندارد.";$("#cards-list-container").replaceChildren(empty);});
 
 // ---------- داده آزمایشی: ایجاد و حذف کامل، بدون دست‌زدن به اطلاعات واقعی ----------

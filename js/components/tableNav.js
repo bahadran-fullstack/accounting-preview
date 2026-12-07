@@ -17,8 +17,6 @@ export function enhanceGrid(root) {
     if (target.tagName === "INPUT" && target.value) {
       const pos = target.selectionStart == null ? 0 : target.selectionStart;
       const len = target.value.length;
-      if (key === "ArrowUp" && pos > 0) return;
-      if (key === "ArrowDown" && pos < len) return;
       if ((key === "ArrowRight" || key === "ArrowLeft") && pos > 0 && pos < len) return;
     }
     const cell = target.closest("td,th");

@@ -1,6 +1,6 @@
 /* ===== HEADER STYLES ===== */
 .system-header {
-  background: linear-gradient(90deg, #2c3e50, #34495e);
+  background: linear-gradient(90deg, #26241f, #3a372f);
   color: white;
   padding: 0;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
@@ -28,7 +28,7 @@
 
 .logo-icon {
   font-size: 2.5rem;
-  color: #3498db;
+  color: #a8874f;
 }
 
 .logo-text {
@@ -77,9 +77,9 @@
 }
 
 .nav-btn.active {
-  background: #3498db;
+  background: #a8874f;
   color: white;
-  border-color: #3498db;
+  border-color: #a8874f;
 }
 
 .user-section {
@@ -97,7 +97,7 @@
 
 .user-icon {
   font-size: 2.2rem;
-  color: #3498db;
+  color: #a8874f;
 }
 
 .user-details {

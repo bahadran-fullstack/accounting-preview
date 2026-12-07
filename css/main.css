@@ -17,20 +17,20 @@
   --footer-border: #37474f;
 
   /* رنگ‌های اصلی */
-  --primary-color: #2c3e50;
-  --secondary-color: #3498db;
+  --primary-color: #26241f;
+  --secondary-color: #a8874f;
   --accent-color: #e74c3c;
-  --success-color: #27ae60;
+  --success-color: #3e7d52;
   --warning-color: #f39c12;
   --danger-color: #c0392b;
 
   /* رنگ‌های پس‌زمینه */
-  --light-bg: #f8f9fa;
-  --dark-bg: #34495e;
+  --light-bg: #f7f6f3;
+  --dark-bg: #3a372f;
   --card-bg: #ffffff;
 
   /* رنگ‌های متن */
-  --text-primary: #2c3e50;
+  --text-primary: #26241f;
   --text-secondary: #5d6d7e;
   --text-light: #95a5a6;
 
@@ -106,7 +106,7 @@ body {
 .tagline {
   font-size: 0.9rem;
   opacity: 0.9;
-  color: #bbdefb;
+  color: #f4efe4;
 }
 
 .header-actions {
@@ -167,7 +167,7 @@ body {
 }
 
 .info-item i {
-  color: #bbdefb;
+  color: #f4efe4;
   font-size: 1rem;
 }
 
@@ -608,7 +608,7 @@ body {
 
 .footer-logo i {
   font-size: 2.5rem;
-  color: #bbdefb;
+  color: #f4efe4;
 }
 
 .footer-logo h3 {
@@ -665,7 +665,7 @@ body {
 
 .footer-links li a:hover {
   opacity: 1;
-  color: #bbdefb;
+  color: #f4efe4;
   transform: translateX(-5px);
 }
 
@@ -684,7 +684,7 @@ body {
 }
 
 .contact-info i {
-  color: #bbdefb;
+  color: #f4efe4;
   width: 20px;
 }
 
@@ -703,7 +703,7 @@ body {
 }
 
 .system-info i {
-  color: #bbdefb;
+  color: #f4efe4;
 }
 
 .system-info strong {
@@ -728,7 +728,7 @@ body {
 }
 
 .backup-btn:hover {
-  background: #2980b9;
+  background: #8a6f3c;
   transform: translateY(-2px);
 }
 
@@ -800,7 +800,7 @@ body {
 }
 
 .back-to-main:hover {
-  background: #2980b9;
+  background: #8a6f3c;
   transform: translateY(-2px);
 }
 
@@ -1081,7 +1081,7 @@ body {
 }
 
 .view-card-btn:hover {
-  background: #2980b9;
+  background: #8a6f3c;
   transform: translateY(-2px);
 }
 
@@ -1281,7 +1281,7 @@ body {
   color: var(--success-color);
 }
 .stat-value.received {
-  color: #3498db;
+  color: #a8874f;
 }
 .stat-value.issued {
   color: #e74c3c;

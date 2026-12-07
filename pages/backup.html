@@ -1,24 +1,28 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>پشتیبان‌گیری و انتقال اطلاعات</title><link rel="stylesheet" href="../css/premium.css"><style>
-body{background:#f3f6fa}.bk-shell{max-width:1100px;margin:20px auto;padding:0 16px}
-.panel{background:#fff;border:1px solid #d7dfe7;border-radius:16px;padding:20px;margin-bottom:16px}
-.panel h2{margin:0 0 8px;font-size:17px;color:#155d59}
-.panel p{font-size:12.5px;color:#52606d;line-height:2}
+<!doctype html><html lang="fa" dir="rtl"><head>
+<link rel="icon" href="../favicon.ico"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>پشتیبان‌گیری و انتقال اطلاعات</title><link rel="stylesheet" href="../css/premium.css"><style>
+body{background:#f4f2ec}.bk-shell{max-width:1100px;margin:20px auto;padding:0 16px}
+.panel{background:#fff;border:1px solid #e7e3da;border-radius:16px;padding:20px;margin-bottom:16px}
+.panel h2{margin:0 0 8px;font-size:17px;color:#8a6f3c}
+.panel p{font-size:12.5px;color:#6d6a62;line-height:2}
 .bk-tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.bk-tools button{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid #9ba8b5;background:#fff;cursor:pointer;font-size:13px;transition:all .15s ease}
-.bk-tools button:hover{transform:translateY(-1px);box-shadow:0 2px 8px #10263822;border-color:#166c5c}
-.bk-tools .primary{background:#166c5c;color:#fff;border-color:#166c5c}
+.bk-tools button{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid #c3beb1;background:#fff;cursor:pointer;font-size:13px;transition:all .15s ease}
+.bk-tools button:hover{transform:translateY(-1px);box-shadow:0 2px 8px #33302a22;border-color:#8a6f3c}
+.bk-tools .primary{background:#8a6f3c;color:#fff;border-color:#8a6f3c}
 .bk-tools .danger{background:#fff5f5;color:#b02a2a;border-color:#d6a3a3}
-.report{margin-top:14px;background:#f7fafc;border:1px solid #d7dfe7;border-radius:12px;padding:14px;font-size:12.5px;display:none}
+.report{margin-top:14px;background:#f7fafc;border:1px solid #e7e3da;border-radius:12px;padding:14px;font-size:12.5px;display:none}
 .report table{width:100%;border-collapse:collapse;margin-top:8px}
 .report th,.report td{border:1px solid #c9d5e1;padding:6px 10px;text-align:right;font-size:12px}
-.report th{background:#eef2f7}
-.db-path{font-size:12px;color:#33475b;background:#eef4f7;border-radius:9px;padding:8px 12px;margin-top:10px;direction:ltr;text-align:left}
-.bk-note{font-size:11.5px;color:#64788c;line-height:2}
-</style></head><body><header class="topbar no-print"><div class="topbar-inner"><a class="brand" href="../index.html"><div class="brand-mark">▤</div><div><h1>پشتیبان‌گیری و انتقال اطلاعات</h1><p>نسخه پشتیبان کامل، بازیابی و انتقال اطلاعات نسخه وب به نسخه ویندوز</p></div></a><div class="top-actions"><a class="top-link" href="./audit-log.html">تاریخچه تغییرات</a><a class="top-link" href="../index.html">داشبورد</a></div></div></header>
+.report th{background:#f4f2ec}
+.db-path{font-size:12px;color:#33475b;background:#f4f2ec;border-radius:9px;padding:8px 12px;margin-top:10px;direction:ltr;text-align:left}
+.bk-note{font-size:11.5px;color:#6d6a62;line-height:2}
+</style></head><body><div id="page-hero" data-title="پشتیبان‌گیری و انتقال اطلاعات" data-subtitle="نسخه پشتیبان کامل، بازیابی و انتقال اطلاعات نسخه وب به نسخه ویندوز" data-icon="⬇"></div>
 <main class="bk-shell">
-<section class="panel"><h2>۱) تهیه نسخه پشتیبان</h2><p>پشتیبان شامل همه کارت‌ها، گردش‌ها، حواله‌ها، شماره مدارک، برنامه‌های غذایی، فرم‌های سفارشی، آرشیوها و تاریخچه تغییرات است و شناسه‌ها و ارتباط اسناد با کارت‌ها حفظ می‌شود. فایل پشتیبان را در محل امن نگه دارید.</p><div class="bk-tools"><button class="primary" id="btn-export">دریافت فایل پشتیبان کامل (JSON)</button><button id="btn-db-backup" hidden>تهیه نسخه پشتیبان فایل SQLite</button></div><div class="db-path" id="db-path" hidden></div></section>
+
+  
+
+<section class="panel"><h2>۱) تهیه نسخه پشتیبان</h2><p>پشتیبان شامل همه کارت‌ها، گردش‌ها، حواله‌ها، شماره مدارک، برنامه‌های غذایی، فرم‌های سفارشی، آرشیوها و تاریخچه تغییرات است و شناسه‌ها و ارتباط اسناد با کارت‌ها حفظ می‌شود. فایل پشتیبان را در محل امن نگه دارید.</p><div class="bk-tools"><button class="primary" id="btn-export">پشتیبان کامل (JSON)</button><button id="btn-export-excel" type="button">گزارش CSV برای Excel</button><button id="btn-export-pdf" type="button">چاپ / ذخیره PDF</button><button id="btn-db-backup" hidden>پشتیبان فایل SQLite</button></div><div class="db-path" id="db-path" hidden></div></section>
 <section class="panel"><h2>۲) بازیابی / انتقال اطلاعات</h2><p>فایل پشتیبان (ساخته‌شده در نسخه وب یا نسخه ویندوز) را انتخاب کنید. پیش از بازیابی، از وضعیت فعلی به‌صورت خودکار نسخه پشتیبان گرفته می‌شود. رکوردهای تکراری (هم‌شناسه) وارد نمی‌شوند و گزارش کامل تعداد رکوردهای موفق، تکراری و ناموفق نمایش داده می‌شود.</p>
-<div class="bk-tools"><input type="file" id="restore-file" accept=".json,application/json" style="font:inherit;padding:8px;border:1px solid #b9c5cf;border-radius:9px"><button class="danger" id="btn-restore">بازیابی از فایل پشتیبان</button></div>
+<div class="bk-tools"><input type="file" id="restore-file" accept=".json,application/json" style="font:inherit;padding:8px;border:1px solid #d8d3c6;border-radius:9px"><button class="danger" id="btn-restore">بازیابی از فایل پشتیبان</button></div>
 <div class="report" id="restore-report"></div>
 <p class="bk-note">راهنمای انتقال از نسخه وب: در همین صفحهٔ وب روی «دریافت فایل پشتیبان کامل» بزنید و فایل را روی رایانه ویندوزی ذخیره کنید؛ سپس در برنامه ویندوزی همین صفحه را باز کنید و با «بازیابی از فایل پشتیبان» اطلاعات را وارد کنید. پس از انتقال، همه شماره مدرک‌ها، گردش کارت‌ها و برنامه‌های غذایی با همان شناسه‌های قبلی در دسترس‌اند.</p>
 </section></main>

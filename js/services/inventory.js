@@ -225,12 +225,34 @@ export async function getInventoryOverview() {
     .filter((item) => Number(item.id) > 70 || item.isCustom)
     .filter((item) => !item.archived && !item.reserved);
 
+  // کاتالوگ مرکزی: برای کارت‌های پایه (۱ تا ۷۰) نام/واحد/دستهٔ ذخیره‌شدهٔ حسابدار
+  // بر فایل استاتیک اولویت دارد (ویرایش حسابدار قبلاً زیر فایل استاتیک دفن می‌شد)؛
+  // کارت‌های آرشیوشده از فهرست فعال کنار گذاشته می‌شوند ولی گردش تاریخی‌شان محفوظ است.
+  const storedById = new Map();
+  storedProducts
+    .filter((item) => !item.reserved && Number(item.id) > 0)
+    .forEach((item) => storedById.set(Number(item.id), item));
+
   const products = [
-    ...productCatalog.map((product) => ({
-      ...product,
-      initialStock: Number(product.stock || 0),
-      isCustom: false,
-    })),
+    ...productCatalog
+      .map((product) => {
+        const pid = Number(product.id);
+        const stored = storedById.get(pid);
+        if (stored?.archived) return null;
+        return {
+          ...product,
+          ...(stored
+            ? {
+                name: stored.name || product.name,
+                unit: stored.unit || product.unit,
+                category: stored.category || product.category,
+              }
+            : {}),
+          initialStock: Number(product.stock || 0),
+          isCustom: false,
+        };
+      })
+      .filter(Boolean),
     ...customProducts.filter((item) => !baseById.has(Number(item.id))),
   ];
 

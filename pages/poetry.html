@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#33302a">
+<link rel="icon" href="../favicon.ico">
+<meta name="description" content="گنجینه شعر و ادبیات فارسی — مجموعه متون کلاسیک شاعران بزرگ فارسی برای مطالعه و اوقات فراغت، بدون تصویر و صوت">
+<title>گنجینه شعر و ادبیات فارسی</title>
+<link rel="stylesheet" href="../css/premium.css">
+<link rel="stylesheet" href="../css/graphics.css">
+<style>
+/* سبک مخصوص مطالعه شعر — خوانا، متن‌محور، بدون تصویر */
+.poem-library{max-width:1080px;margin:auto}
+.poem-head{padding:6px 2px 18px}
+.poem-head h2{margin:0 0 6px;font-size:clamp(24px,3.2vw,34px);font-weight:900;letter-spacing:-.4px;color:var(--ink)}
+.poem-head p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.9}
+.poem-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0 12px}
+.poem-search{position:relative;flex:1 1 260px;max-width:420px}
+.poem-search input{width:100%;height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:0 40px 0 14px;outline:none;color:var(--ink)}
+.poem-search input:focus{border-color:#c9b27e;box-shadow:0 0 0 4px rgba(168,135,79,.1)}
+.poem-search .glyph{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#9b978d}
+.poem-cats{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+.poem-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 15px;font-size:12.5px;font-weight:700;color:#57534a;transition:.18s}
+.poem-chip small{background:var(--teal-soft);color:var(--teal);border-radius:999px;padding:1px 8px;font-weight:800}
+.poem-chip:hover{border-color:#8fd0bd;background:var(--teal-soft)}
+.poem-chip.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.poem-chip.active small{background:rgba(255,255,255,.25);color:#fff}
+.poem-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.poem-card{display:block;background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px 18px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.poem-card:hover{transform:translateY(-3px);border-color:#9bd4c7;box-shadow:0 10px 24px rgba(51, 48, 42,.08)}
+.poem-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.poem-card-head strong{font-size:14.5px;font-weight:800;color:var(--ink)}
+.poet-badge{font-size:10.5px;color:#8a6f3c;background:var(--teal-soft);border-radius:999px;padding:3px 10px;font-weight:700;white-space:nowrap}
+.poem-card-preview{margin-top:9px;font-size:13px;color:#57534a;line-height:2}
+.poem-card-meta{display:flex;justify-content:space-between;gap:8px;margin-top:11px;font-size:10.5px;color:var(--muted)}
+.poem-pager{display:flex;align-items:center;justify-content:center;gap:14px;margin:22px 0 8px}
+.poem-page-label{font-size:12px;color:var(--muted)}
+.poem-empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:42px;background:#faf9f5;border:1px dashed #d7e1e6;border-radius:16px;font-size:13px}
+
+/* نمای مستقل شعر — تایپوگرافی مطالعه طولانی */
+.poem-view{max-width:760px;margin:auto}
+.poem-view-title{font-size:clamp(24px,3.4vw,32px);font-weight:900;color:var(--ink);margin:10px 0 10px;text-align:center;letter-spacing:-.4px}
+.poem-view-meta{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:26px;font-size:12.5px;color:var(--muted)}
+.poem-view-meta b{color:#8a6f3c;font-size:14px}
+.poem-cat-pill{background:var(--teal-soft);color:#8a6f3c;border-radius:999px;padding:3px 12px;font-weight:700}
+.poem-view-text{background:#fff;border:1px solid var(--line);border-radius:24px;padding:clamp(22px,4vw,44px);box-shadow:0 10px 30px rgba(51, 48, 42,.06)}
+.poem-beyt{display:flex;flex-direction:column;gap:2px;margin:0 0 18px;text-align:center}
+.poem-beyt:last-child{margin-bottom:0}
+.poem-mesra{font-size:clamp(17px,2vw,20px);line-height:2.15;color:#22323d;font-weight:500}
+.poem-beyt .poem-mesra:nth-child(1){color:#17323f}
+.poem-view-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:26px}
+.poem-back-note{margin-top:14px;text-align:center;font-size:11.5px;color:var(--muted)}
+@media(max-width:760px){.poem-grid{grid-template-columns:1fr}}
+@media print{.topbar,.poem-tools,.poem-cats,.poem-pager,.poem-view-nav,.app-sidebar,.sidebar-toggle,.float-scroll,.page-intro{display:none!important}.poem-view-text{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<div id="page-hero" data-title="گنجینه شعر و ادبیات فارسی" data-subtitle="مطالعه و اوقات فراغت — متون کلاسیک با نام شاعر و منبع" data-icon="❞"></div>
+
+<main class="page-wrap" style="padding-top:26px">
+  <div id="poem-library" class="poem-library">
+    <div class="poem-head">
+      <h2>گنجینه شعر و ادبیات فارسی</h2>
+      <p>مجموعه‌ای از شعرهای بزرگ شاعران فارسی — حافظ، سعدی، مولانا، فردوسی، عطار، خیام، باباطاهر و نظامی — در هفت دستهٔ موضوعی. هر شعر در صفحهٔ مستقل خود نمایش داده می‌شود؛ متن معتبر کلاسیک در مالکیت عمومی با درج نام شاعر و منبع.</p>
+    </div>
+    <div class="poem-tools">
+      <label class="poem-search"><span class="glyph">⌕</span><input id="poem-search" type="search" placeholder="جست‌وجوی عنوان، شاعر، سبک یا متن شعر… (نام شاعر…" autocomplete="off"></label>
+    </div>
+    <button type="button" class="btn btn-outline no-print" id="poem-import">⬆ واردات مجموعه (JSON)</button>
+<span class="page-hero-date" id="poem-capacity"></span>
+<div class="poem-cats" id="poem-cats"></div>
+    <div class="poem-grid" id="poem-list"></div>
+    <div class="poem-pager" id="poem-pager"></div>
+    <p class="poem-back-note">این بخش کاملاً مستقل از بخش حسابداری است و داده‌های آن جدا نگهداری می‌شود.</p>
+  </div>
+
+  <div id="poem-view" class="poem-view" hidden>
+    <div id="poem-view-body"></div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <span>گنجینه شعر و ادبیات فارسی · بخش مطالعه و اوقات فراغت سامانه</span>
+  <span class="footer-credit">طراحی و توسعه: <b data-developer>رسول بهادران</b></span>
+</footer>
+<div class="toast-region" id="toast-region" aria-live="polite"></div>
+<script type="module" src="../js/poems/poetry.js"></script>
+<script type="module" src="../js/components/sidebar.js"></script>
+</body>
+</html>

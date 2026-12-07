@@ -5,6 +5,167 @@ const DB_NAME = "AccountingSystemDB";
 let dbInstance = null;
 let openingPromise = null;
 
+// بوت‌استرپ کاتالوگ مرکزی — فقط برای «پایگاه دادهٔ تازه»:
+//  • ۷۰ کارت پایه از js/data/productCatalog.js در فروشگاه products ثبت می‌شود.
+//  • کارت «برنج ایرانی درجه یک» (id 6) به‌صورت آرشیو ثبت می‌شود (تکراری با برنج هندی؛
+//    گردش‌های تاریخی حذف نمی‌شوند).
+//  • کارت «برنج هندی» (id 7) موجودی اولیهٔ هدف ۵۰۰۰ کیلوگرم می‌گیرد و یک سند افتتاحیهٔ
+//    واقعی با تاریخ ۱۴۰۵/۰۱/۰۱ برای آن ثبت می‌شود.
+// پایگاه‌های دارای دادهٔ کاربر هرگز دست‌نخورده باقی می‌مانند.
+const CATALOG_BOOTSTRAP_FLAG = "accounting-catalog-bootstrap-v1";
+
+async function ensureCatalogBootstrap() {
+  let already = false;
+  try { already = localStorage.getItem(CATALOG_BOOTSTRAP_FLAG) === "1"; } catch (_) { already = false; }
+  if (already) return;
+  const db = dbInstance;
+  if (!db) return;
+  const count = await new Promise((resolve, reject) => {
+    const tx = db.transaction("products", "readonly");
+    const request = tx.objectStore("products").count();
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("شمارش کارت‌های موجود ناموفق بود."));
+  });
+  if (Number(count) === 0) {
+    const now = new Date().toISOString();
+    const seedRows = (productCatalog || []).map((item) => ({
+      id: Number(item.id),
+      name: item.name,
+      category: item.category || "",
+      unit: item.unit || "",
+      stock: Number(item.stock || 0),
+      initialStock: 0,
+      icon: item.icon || "",
+      code: "PRD-" + String(item.id).padStart(3, "0"),
+      isCustom: false,
+      archived: Number(item.id) === 6,
+      status: Number(item.id) === 6 ? "غیرفعال — کارت تکراری برنج" : "فعال",
+      createdAt: now,
+      updatedAt: now,
+    }));
+    const rice = seedRows.find((row) => row.id === 7);
+    if (rice) rice.initialStock = 5000;
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(["products", "transactions"], "readwrite");
+      const products = tx.objectStore("products");
+      const movements = tx.objectStore("transactions");
+      seedRows.forEach((row) => products.put(row));
+      if (rice) {
+        movements.add({
+          productId: 7, cardId: "card_7", type: "in", amount: 5000, date: "1405/01/01",
+          documentNumber: "افتتاحیه", section: "افتتاحیه",
+          description: "موجودی اولیه برنج هندی — پایگاه داده تازه (۵٬۰۰۰ کیلوگرم)",
+          openingStock: true, createdAt: now,
+        });
+      }
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error("ثبت بوت‌استرپ کاتالوگ ناموفق بود."));
+      tx.onabort = () => reject(tx.error || new Error("بوت‌استرپ کاتالوگ لغو شد."));
+    });
+    console.info("کاتالوگ مرکزی (۷۰ کارت پایه) در پایگاه دادهٔ تازه ایجاد شد.");
+  }
+  try { localStorage.setItem(CATALOG_BOOTSTRAP_FLAG, "1"); } catch (_) {}
+}
+
+
+// ---------- مهاجرت افزوده‌ای کاتالوگ مرکزی نسخه ۲ (مأموریت یکپارچه‌سازی ۱.۵) ----------
+// برای پایگاه‌های «موجود» هم اجرا می‌شود (برخلاف بوت‌استرپ که فقط پایگاه تازه است):
+//  • کارت‌های مرکزی جدید (روغن مایع ۷۱، آرد نان ۷۲، لوبیا ۷۳، سبزی ۷۴، پرتقال لیمویی ۷۵)
+//    فقط در صورتی ثبت می‌شوند که نه با شناسه و نه با نام نرمال‌شده موجود نباشند.
+//  • کارت‌های «انواع روغن» (۲۰-۲۴) که هیچ گردشی ندارند، به‌جای نمایش تکراری بایگانی می‌شوند
+//    (هیچ چیز حذف نمی‌شود؛ کارت دارای گردش دست‌نخورده می‌ماند).
+const CATALOG_MIGRATION_FLAG = "accounting-catalog-migration-v2";
+async function __local_ensureCentralCatalogMigration() {
+  let done = false;
+  try { done = localStorage.getItem(CATALOG_MIGRATION_FLAG) === "1"; } catch (_) { done = false; }
+  if (done || !dbInstance) return { added: 0, archived: 0 };
+  const products = await __local_getAllProducts();
+  const norm = (n) => normalizePersian(String(n || "")).replace(/\s+/g, " ").trim().toLocaleLowerCase("fa-IR");
+  const now = new Date().toISOString();
+  const additions = [];
+  (productCatalog || []).filter((c) => Number(c.id) >= 71).forEach((item) => {
+    const byId = products.some((p) => Number(p.id) === Number(item.id));
+    const byName = products.some((p) => !p.reserved && norm(p.name) === norm(item.name));
+    if (!byId && !byName) {
+      additions.push({
+        id: Number(item.id), name: item.name, category: item.category || "", unit: item.unit || "کیلوگرم",
+        stock: 0, initialStock: 0, icon: item.icon || "", code: "PRD-" + String(item.id).padStart(3, "0"),
+        isCustom: false, archived: false, status: "فعال — کارت مرکزی مأموریت یکپارچه‌سازی",
+        createdAt: now, updatedAt: now,
+      });
+    }
+  });
+  const allTx = await __local_getAllTransactions();
+  const txCount = (pid) => allTx.filter((r) => Number(r.productId) === Number(pid) || r.cardId === "card_" + Number(pid)).length;
+  const archivedNow = [];
+  for (const p of products) {
+    if (!p || p.reserved || p.archived) continue;
+    if (![20, 21, 22, 23, 24].includes(Number(p.id))) continue;
+    if (txCount(p.id) === 0) archivedNow.push(Number(p.id));
+  }
+  await new Promise((resolve, reject) => {
+    const tx = dbInstance.transaction(["products"], "readwrite");
+    const store = tx.objectStore("products");
+    additions.forEach((row) => store.put(row));
+    archivedNow.forEach((pid) => {
+      const existing = products.find((row) => Number(row.id) === pid);
+      if (existing) store.put({ ...existing, archived: true, status: "بایگانی — قاعده یکتایی «روغن مایع» (کارت مرکزی ۷۱)", updatedAt: now });
+    });
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error || new Error("مهاجرت کاتالوگ ناموفق بود."));
+    tx.onabort = () => reject(tx.error || new Error("مهاجرت کاتالوگ لغو شد."));
+  });
+  try { localStorage.setItem(CATALOG_MIGRATION_FLAG, "1"); } catch (_) {}
+  if (additions.length || archivedNow.length) {
+    console.info("مهاجرت کاتالوگ نسخه ۲:", additions.length + " کارت افزوده، " + archivedNow.length + " کارت روغنِ بدون گردش بایگانی شد.");
+  }
+  // ---------- مهاجرت نسخه ۳: فهرست کارت‌های فعال فقط اقلام اصلی برنامه غذایی ----------
+  // قاعده: کارت‌های خارج از فهرست ۵۸ قلمِ برنامه که هیچ گردشی ندارند بایگانی می‌شوند؛
+  // کارت‌های دارای گردش، کارت‌های متصل لیست غذاها و هدف نگاشت‌های حسابدار (seed و ذخیره‌شده) فعال می‌مانند.
+  // هیچ چیز حذف نمی‌شود؛ بازگردانی از فیلتر بایگانی فهرست کارت‌ها ممکن است.
+  const M3_FLAG = "accounting-catalog-migration-v3";
+  let m3done = false;
+  try { m3done = localStorage.getItem(M3_FLAG) === "1"; } catch (_) {}
+  if (!m3done) {
+    try {
+      const { MEAL_PLAN_NAMES } = await import("../data/mealPlanNames.js");
+      const aliasMod = await import("../data/catalog-aliases.js");
+      const programNames = new Set(MEAL_PLAN_NAMES.map((n) => norm(n)));
+      const linked = new Set(Object.values(aliasMod.SEED_ALIASES || {}).map((id) => Number(id)));
+      Object.values(aliasMod.loadAliasMap() || {}).forEach((entry) => { if (entry && entry.productId) linked.add(Number(entry.productId)); });
+      let foodsLinked = new Set();
+      try {
+        const foodsStore = JSON.parse(localStorage.getItem("accounting-foods-v2") || "{}");
+        foodsLinked = new Set((foodsStore.foods || []).flatMap((f) => (f.ingredients || []).map((i) => Number(i.productId)).filter((id) => id)));
+      } catch (_) {}
+      const archivedM3 = [];
+      for (const p of products) {
+        if (!p || p.reserved || p.archived) continue;
+        if (txCount(p.id) > 0) continue; // دارای گردش: دست‌نخورده
+        if (linked.has(Number(p.id)) || foodsLinked.has(Number(p.id))) continue;
+        if (programNames.has(norm(p.name))) continue;
+        archivedM3.push(Number(p.id));
+      }
+      if (archivedM3.length) {
+        await new Promise((resolve, reject) => {
+          const tx = dbInstance.transaction(["products"], "readwrite");
+          const store = tx.objectStore("products");
+          archivedM3.forEach((pid) => {
+            const existing = products.find((row) => Number(row.id) === pid);
+            if (existing) store.put({ ...existing, archived: true, status: "بایگانی — خارج از اقلام برنامه غذایی (بدون گردش)؛ بازگردانی از فیلتر بایگانی", updatedAt: now });
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error || new Error("مهاجرت v3 ناموفق بود."));
+          tx.onabort = () => reject(tx.error || new Error("مهاجرت v3 لغو شد."));
+        });
+        console.info("مهاجرت کاتالوگ نسخه ۳:", archivedM3.length + " کارت غیربرنامه‌ایِ بدون گردش بایگانی شد.");
+      }
+      try { localStorage.setItem(M3_FLAG, "1"); } catch (_) {}
+    } catch (error) { console.warn("مهاجرت کاتالوگ نسخه ۳ ناموفق بود", error); }
+  }
+  return { added: additions.length, archived: archivedNow.length };
+}
+
 function ensureSchema(db, upgradeTransaction) {
   if (!db.objectStoreNames.contains("products")) {
     db.createObjectStore("products", { keyPath: "id" });
@@ -77,13 +238,29 @@ async function __local_openDatabase() {
         resolve(dbInstance);
       };
     };
-  }).finally(() => { openingPromise = null; });
+  }).then((db) => ensureCatalogBootstrap().catch((error) => console.warn("بوت‌استرپ کاتالوگ ناموفق بود", error)).then(() => __local_ensureCentralCatalogMigration().catch((error) => console.warn("مهاجرت کاتالوگ ناموفق بود", error))).then(() => db)).finally(() => { openingPromise = null; });
   return openingPromise;
 }
 
 function activeTransactions(rows) {
-  // ردیف‌های «آزمایشی» فقط برای تمرین نمایش داده می‌شوند و در هیچ محاسبه واقعی وارد نیستند.
+  // ردیف‌های آزمایشی و گردش‌های ابطال‌شده در مانده واقعی وارد نمی‌شوند.
   return rows.filter((row) => !row.voided && row.status !== "voided" && !row.demo);
+}
+function isOpeningStockMovement(row) {
+  const identity = [row.documentNumber, row.description, row.section].filter(Boolean).join(" ");
+  return row.openingStock === true || /افتتاحیه|موجودی اولیه|موجودی افتتاحیه/.test(identity);
+}
+function makeOpeningStockMovement(productId, amount, date) {
+  return {
+    productId, type: "in", amount: Number(amount), date,
+    documentNumber: "افتتاحیه", section: "انبار اصلی",
+    description: "موجودی افتتاحیه مبنای کارت",
+    openingStock: true, createdAt: new Date(0).toISOString()
+  };
+}
+function earliestMovementDate(rows, fallback) {
+  const ordered = rows.slice().sort((a, b) => transactionDateKey(a).localeCompare(transactionDateKey(b)));
+  return ordered[0]?.date || fallback;
 }
 function balanceOf(rows) {
   return activeTransactions(rows).reduce((balance, row) => {
@@ -208,6 +385,14 @@ async function __local_addProduct(product, minimumId = 70) {
         const initialStock = Number(product.initialStock || 0);
         if (!name) throw new Error("نام کالا الزامی است.");
         if (!unit) throw new Error("واحد کالا الزامی است.");
+        // قاعدهٔ کاتالوگ مرکزی: ایجاد کارت تکراری برای کالای موجود ممنوع است؛
+        // نام نرمال‌شده (حروف، اعراب، فاصله و ZWNJ) باید در کل کاتالوگ فعال یکتا باشد.
+        const normalisedName = normalizePersian(name).replace(/\s+/g, " ").trim().toLocaleLowerCase("fa-IR");
+        const duplicate = (rows || []).find((row) =>
+          !row.archived && normalizePersian(String(row.name || "")).replace(/\s+/g, " ").trim().toLocaleLowerCase("fa-IR") === normalisedName);
+        if (duplicate) {
+          throw new Error(`کارت تکراری: کالای «${duplicate.name}» (کد ${duplicate.code || duplicate.id}) از قبل در کاتالوگ مرکزی وجود دارد؛ هر کالا فقط یک کارت حسابداری دارد. برای نام‌های مترادف از نگاشت مرکزی استفاده کنید.`);
+        }
         if (!Number.isFinite(initialStock) || initialStock < 0) throw new Error("موجودی اولیه باید صفر یا بیشتر باشد.");
         created = {
           id, name, category, unit, initialStock, stock: initialStock,
@@ -518,9 +703,29 @@ async function __local_updateVoucher(id, changes) {
     tx.onabort = () => reject(failure || tx.error || new Error("ویرایش حواله لغو شد."));
   });
 }
-async function __local_issueVoucher(id, openingStockByProduct = {}) {
+// شناسهٔ کالاهایی که حداقل یک گردش فعال دارند — مبنای تصمیم «آیا کارت به تزریق
+// موجودی افتتاحیه نیاز دارد یا افتتاحیه را داخل تاریخچهٔ خودش دارد».
+async function __local_getProductIdsHavingTransactions() {
   const db = await openDatabase();
   return new Promise((resolve, reject) => {
+    const tx = db.transaction(["transactions"], "readonly");
+    const request = tx.objectStore("transactions").getAll();
+    request.onsuccess = () => {
+      const ids = new Set();
+      activeTransactions(request.result || []).forEach((row) => {
+        const pid = Number(row.productId) > 0
+          ? Number(row.productId)
+          : Number(String(row.cardId || "").replace("card_", "")) || null;
+        if (pid) ids.add(pid);
+      });
+      resolve(ids);
+    };
+    request.onerror = () => reject(request.error || new Error("خواندن فهرست گردش‌ها ناموفق بود."));
+  });
+}
+
+async function __local_issueVoucher(id, openingStockByProduct = {}) {
+  const db = await openDatabase();  return new Promise((resolve, reject) => {
     const tx = db.transaction(["vouchers", "transactions"], "readwrite");
     const vouchers = tx.objectStore("vouchers"), movements = tx.objectStore("transactions");
     const voucherReq = vouchers.get(Number(id)), allReq = movements.getAll();
@@ -538,11 +743,15 @@ async function __local_issueVoucher(id, openingStockByProduct = {}) {
           grouped.get(pid).push(item);
         });
         for (const [pid, items] of grouped) {
-          const related = allRows.filter((row) => Number(row.productId) === pid || row.cardId === `card_${pid}`);
+          const related = activeTransactions(allRows.filter((row) => Number(row.productId) === pid || row.cardId === `card_${pid}`));
           const baseline = related.slice();
-          if (!related.length && Number(openingStockByProduct[pid] || 0) > 0) {
-            baseline.push({ productId: pid, type: "in", amount: Number(openingStockByProduct[pid]), date: voucher.date, documentNumber: "افتتاحیه", section: "انبار اصلی", description: "موجودی افتتاحیه (تولید خودکار هنگام نخستین ثبت حواله)", createdAt: new Date(0).toISOString() });
-            newRows.push(baseline[0]);
+          // موجودی اولیه باید حتی در صورت وجود دریافت/واگذاری‌های بعدی نیز لحاظ شود؛
+          // فقط وقتی سند افتتاحیه واقعی قبلاً وجود دارد، از افزودن دوباره آن جلوگیری می‌کنیم.
+          const openingAmount = Number(openingStockByProduct[pid] || 0);
+          if (!related.some(isOpeningStockMovement) && openingAmount > 0) {
+            const openingRow = makeOpeningStockMovement(pid, openingAmount, earliestMovementDate(related, voucher.date));
+            baseline.push(openingRow);
+            newRows.push(openingRow);
           }
           const outgoing = items.map((item) => ({
             productId: pid, cardId: `card_${pid}`, type: "out", amount: Number(item.quantity),
@@ -550,7 +759,23 @@ async function __local_issueVoucher(id, openingStockByProduct = {}) {
             description: item.notes || voucher.notes || "واگذاری طبق حواله", createdAt: new Date().toISOString(), voucherId: Number(id),
           }));
           const deficit = findChronologicalDeficit([...baseline, ...outgoing]);
-          if (deficit) throw new Error(`موجودی کالا با شناسه ${pid} برای ثبت این حواله کافی نیست؛ تاریخ ${deficit.row.date} به کسری می‌رسد.`);
+          if (deficit) {
+            const productName = items.map((item) => item.productName).filter(Boolean)[0] || `کارت ${pid}`;
+            // «مانده» در پیام خطا باید ماندهٔ همان تاریخ کسری باشد، نه مجموع بی‌تاریخ کارت؛
+            // دریافت‌های ثبت‌شده با تاریخ بعد از تاریخ کسری، آن کسری را پوشش نمی‌دهند.
+            const deficitKey = transactionDateKey(deficit.row);
+            const availableAtDeficit = balanceOf(baseline.filter((row) => transactionDateKey(row) <= deficitKey));
+            const availableToday = balanceOf(baseline);
+            const required = outgoing.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
+            const faAmount = (value) => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 3 }).format(Number(value) || 0);
+            const unit = items.find((item) => item.unit)?.unit || "";
+            throw new Error(
+              `موجودی کالای «${productName}» در تاریخ ${deficit.row.date} کافی نیست.` +
+              `\nمانده در تاریخ کسری: ${faAmount(availableAtDeficit)} ${unit} — مانده کل کارت: ${faAmount(availableToday)} ${unit} — مقدار این حواله: ${faAmount(required)} ${unit}.` +
+              `\nاگر دریافت‌هایی با تاریخ بعد از ${deficit.row.date} ثبت شده‌اند، آن دریافت‌ها کسری این تاریخ را پوشش نمی‌دهند؛ تاریخ دریافت را به قبل از تاریخ حواله اصلاح کنید یا تاریخ حواله را تغییر دهید.` +
+              `\nهیچ قلمی ثبت یا کسر نشد (تراکنش اتمیک).`
+            );
+          }
           newRows.push(...outgoing); issuedRows.push(...outgoing);
         }
         if (!newRows.length) throw new Error("حواله فاقد گردش قابل ثبت است.");
@@ -736,11 +961,13 @@ async function __local_reissueVoucherWithItems(id, newItems, openingStockByProdu
         });
         const newRows = [], outgoingRows = [];
         for (const [pid, pidItems] of grouped) {
-          const related = allRows.filter((row) => (Number(row.productId) === pid || row.cardId === `card_${pid}`) && !row.__voidedNow);
+          const related = activeTransactions(allRows.filter((row) => (Number(row.productId) === pid || row.cardId === `card_${pid}`) && !row.__voidedNow));
           const baseline = related.slice();
-          if (!related.length && Number(openingStockByProduct[pid] || 0) > 0) {
-            baseline.push({ productId: pid, type: "in", amount: Number(openingStockByProduct[pid]), date: voucher.date, documentNumber: "افتتاحیه", section: "انبار اصلی", description: "موجودی افتتاحیه (تولید خودکار هنگام نخستین ثبت حواله)", createdAt: new Date(0).toISOString() });
-            newRows.push(baseline[0]);
+          const openingAmount = Number(openingStockByProduct[pid] || 0);
+          if (!related.some(isOpeningStockMovement) && openingAmount > 0) {
+            const openingRow = makeOpeningStockMovement(pid, openingAmount, earliestMovementDate(related, voucher.date));
+            baseline.push(openingRow);
+            newRows.push(openingRow);
           }
           const outgoing = pidItems.map((item) => ({
             productId: pid, cardId: `card_${pid}`, type: "out", amount: Number(item.quantity),
@@ -1057,6 +1284,8 @@ async function __local_importBackupData(payload) {
 // ==================================================================
 import { saveStatusStart, saveStatusDone, saveStatusError } from "../components/saveStatus.js";
 import { buildAuditEntries, getOperatorName } from "./auditLog.js";
+import { productCatalog } from "../data/productCatalog.js";
+import { normalizePersian } from "../utils/persianText.js";
 
 const AUDIT_EXEMPT = new Set(["addAuditEntry", "listAuditEntries", "deleteAuditEntries"]);
 
@@ -1092,7 +1321,7 @@ async function callStorage(name, args, options = {}) {
     throw error;
   }
 }
-const READ_ONLY_CALLS = new Set(["checkDatabase", "countDemoTransactions", "deleteAuditEntries", "exportBackupData", "getAllProducts", "getAllTransactions", "getAllVouchers", "getCardStatistics", "getDocumentNumberRecord", "getLedgerAudit", "getProduct", "getProductBalance", "getTotalTransactionCount", "getTransactionById", "getTransactionsByProduct", "getVoucher", "isDocumentNumberTaken", "listAuditEntries", "listDocumentNumbers", "normalizeDocumentNumber"]);
+const READ_ONLY_CALLS = new Set(["checkDatabase", "countDemoTransactions", "deleteAuditEntries", "exportBackupData", "getAllProducts", "getAllTransactions", "getAllVouchers", "getCardStatistics", "getDocumentNumberRecord", "getLedgerAudit", "getProductIdsHavingTransactions", "getProduct", "getProductBalance", "getTotalTransactionCount", "getTransactionById", "getTransactionsByProduct", "getVoucher", "isDocumentNumberTaken", "listAuditEntries", "listDocumentNumbers", "normalizeDocumentNumber"]);
 const __localExports = { addProduct: __local_addProduct,
   addTransaction: __local_addTransaction,
   cancelVoucher: __local_cancelVoucher,
@@ -1102,6 +1331,7 @@ const __localExports = { addProduct: __local_addProduct,
   createVoucher: __local_createVoucher,
   deleteAllDemoTransactions: __local_deleteAllDemoTransactions,
   deleteTransaction: __local_deleteTransaction,
+  ensureCentralCatalogMigration: __local_ensureCentralCatalogMigration,
   ensureReserveSlots: __local_ensureReserveSlots,
   getAllProducts: __local_getAllProducts,
   getAllTransactions: __local_getAllTransactions,
@@ -1109,6 +1339,7 @@ const __localExports = { addProduct: __local_addProduct,
   getCardStatistics: __local_getCardStatistics,
   getDocumentNumberRecord: __local_getDocumentNumberRecord,
   getLedgerAudit: __local_getLedgerAudit,
+  getProductIdsHavingTransactions: __local_getProductIdsHavingTransactions,
   getProduct: __local_getProduct,
   getProductBalance: __local_getProductBalance,
   getTotalTransactionCount: __local_getTotalTransactionCount,
@@ -1143,6 +1374,13 @@ async function audited(name, args) {
     try { old = await __resolve(oldReader[0], oldReader[1]()); } catch (_) {}
   }
   const result = await callStorage(name, args);
+  // به‌روزرسانی واکنشی: هر نوشتن موفق، همه بخش‌های باز همین صفحه و نشانهٔ بین‌صفحه‌ای را تازه می‌کند.
+  try {
+    try { localStorage.setItem("accounting-data-stamp", String(Date.now())); } catch (_) {}
+    if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+      window.dispatchEvent(new CustomEvent("accounting:data-changed", { detail: { op: name, at: Date.now() } }));
+    }
+  } catch (_) {}
   if (!AUDIT_EXEMPT.has(name)) {
     try {
       let fresh = null;
@@ -1165,6 +1403,7 @@ export function createProductUsingReserveSlot(...args) { return audited("createP
 export function createVoucher(...args) { return audited("createVoucher", args); }
 export function deleteAllDemoTransactions(...args) { return callStorage("deleteAllDemoTransactions", args); }
 export function deleteTransaction(...args) { return audited("deleteTransaction", args); }
+export function ensureCentralCatalogMigration(...args) { return callStorage("ensureCentralCatalogMigration", args); }
 export function ensureReserveSlots(...args) { return callStorage("ensureReserveSlots", args); }
 export function generateDemoTransactions(...args) { return callStorage("generateDemoTransactions", args); }
 export function getAllProducts(...args) { return callStorage("getAllProducts", args); }
@@ -1173,6 +1412,7 @@ export function getAllVouchers(...args) { return callStorage("getAllVouchers", a
 export function getCardStatistics(...args) { return callStorage("getCardStatistics", args); }
 export function getDocumentNumberRecord(...args) { return callStorage("getDocumentNumberRecord", args); }
 export function getLedgerAudit(...args) { return callStorage("getLedgerAudit", args); }
+export function getProductIdsHavingTransactions(...args) { return callStorage("getProductIdsHavingTransactions", args); }
 export function getProduct(...args) { return callStorage("getProduct", args); }
 export function getProductBalance(...args) { return callStorage("getProductBalance", args); }
 export function getTotalTransactionCount(...args) { return callStorage("getTotalTransactionCount", args); }

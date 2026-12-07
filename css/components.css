@@ -17,18 +17,18 @@
 }
 
 .btn-primary {
-  background: #3498db;
+  background: #a8874f;
   color: white;
 }
 
 .btn-primary:hover {
-  background: #2980b9;
+  background: #8a6f3c;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .btn-success {
-  background: #27ae60;
+  background: #3e7d52;
   color: white;
 }
 
@@ -39,12 +39,12 @@
 
 .btn-outline {
   background: transparent;
-  border: 2px solid #3498db;
-  color: #3498db;
+  border: 2px solid #a8874f;
+  color: #a8874f;
 }
 
 .btn-outline:hover {
-  background: #3498db;
+  background: #a8874f;
   color: white;
 }
 
@@ -57,7 +57,7 @@
   display: block;
   margin-bottom: 8px;
   font-weight: bold;
-  color: #2c3e50;
+  color: #26241f;
 }
 
 .form-input,
@@ -76,7 +76,7 @@
 .form-select:focus,
 .form-textarea:focus {
   outline: none;
-  border-color: #3498db;
+  border-color: #a8874f;
   box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
 }
 
@@ -91,7 +91,7 @@
 }
 
 .data-table th {
-  background: #2c3e50;
+  background: #26241f;
   color: white;
   padding: 15px;
   text-align: center;
@@ -105,7 +105,7 @@
 }
 
 .data-table tr:hover {
-  background: #f8f9fa;
+  background: #f7f6f3;
 }
 
 .data-table tr:last-child td {
@@ -148,7 +148,7 @@
 
 .modal-title {
   font-size: 1.5rem;
-  color: #2c3e50;
+  color: #26241f;
   margin: 0;
 }
 
@@ -259,13 +259,13 @@
 
 /* COLOR UTILITIES */
 .text-primary {
-  color: #2c3e50;
+  color: #26241f;
 }
 .text-secondary {
-  color: #3498db;
+  color: #a8874f;
 }
 .text-success {
-  color: #27ae60;
+  color: #3e7d52;
 }
 .text-danger {
   color: #e74c3c;
@@ -274,13 +274,13 @@
   color: #f39c12;
 }
 .bg-primary {
-  background: #2c3e50;
+  background: #26241f;
 }
 .bg-secondary {
-  background: #3498db;
+  background: #a8874f;
 }
 .bg-light {
-  background: #f8f9fa;
+  background: #f7f6f3;
 }
 
 /* NUMBER FORMATTING */
@@ -290,7 +290,7 @@
   unicode-bidi: embed;
 }
 .amount-in {
-  color: #27ae60;
+  color: #3e7d52;
   font-weight: bold;
 }
 .amount-out {
@@ -300,5 +300,5 @@
 .balance-amount {
   font-size: 1.2rem;
   font-weight: bold;
-  color: #2c3e50;
+  color: #26241f;
 }

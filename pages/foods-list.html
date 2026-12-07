@@ -1,0 +1,40 @@
+<!doctype html><html lang="fa" dir="rtl"><head>
+<link rel="icon" href="../favicon.ico"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لیست غذاها</title><link rel="stylesheet" href="../css/premium.css"><style>
+body{background:#f7f6f3;color:#26241f}
+.foods-wrap{max-width:1280px;margin:12px auto;padding:0 16px}
+.group-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.group-tab{border:1px solid #e2d7bd;background:#fff;border-radius:12px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;color:#57534a;transition:all .15s ease}
+.group-tab:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(51,48,42,.08)}
+.group-tab.active{background:#a8874f;border-color:#a8874f;color:#fff}
+.food-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.food-card{background:#fff;border:1px solid #e7e3da;border-radius:16px;padding:16px;box-shadow:0 5px 16px rgba(51,48,42,.05);animation:cardIn .35s ease both}
+.food-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.food-name{font-size:15px;font-weight:800;margin:0;color:#26241f}
+.food-group{font-size:11px;padding:4px 10px;border-radius:999px;background:#f4efe4;color:#8a6f3c;font-weight:700;white-space:nowrap}
+.food-table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0 10px}
+.food-table th,.food-table td{border:1px solid #e7e3da;padding:5px 7px;text-align:center}
+.food-table th{background:#f7f6f3;font-weight:700;color:#57534a}
+.food-table .ing-name{text-align:right}
+.food-table input,.food-table select{font:inherit;border:0;background:transparent;text-align:center;width:100%;outline:none;border-radius:6px;padding:2px}
+.food-table input:focus,.food-table select:focus{background:#faf6ea;outline:1px solid #c9b27e}
+.food-actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn-mini{border:1px solid #e2d7bd;background:#fff;border-radius:9px;padding:6px 12px;font-size:12px;cursor:pointer;color:#57534a;transition:all .15s ease}
+.btn-mini:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(51,48,42,.08);border-color:#c9b27e}
+.btn-mini.primary{background:#a8874f;border-color:#a8874f;color:#fff}
+.btn-mini.danger{color:#b05252;border-color:#eccccc}
+.food-table td.amount-cell{direction:ltr;font-variant-numeric:tabular-nums;font-weight:700;color:#26241f;font-size:13px}
+.note-line{font-size:11.5px;color:#6d6a62;margin:8px 0 0;line-height:1.9}
+</style></head><body>
+<div id="page-hero" data-title="لیست غذاها" data-subtitle="تعریف غذاها و مواد تشکیل‌دهنده هر غذا — منبع اصلی برنامه غذایی هفتگی و حواله روزانه" data-icon="♨"></div>
+<div class="foods-wrap">
+  <div class="group-tabs" id="group-tabs"></div>
+  <div class="food-actions" style="margin:0 0 14px">
+    <button class="btn-mini primary" id="add-food-btn" type="button">＋ افزودن غذا</button>
+    <button class="btn-mini" id="toggle-archived" type="button">مشاهده بایگانی‌شده‌ها</button>
+    <span class="note-line" style="margin:0">مقادیر اولیه نمونه‌های قابل اصلاح هستند؛ مقدار هر ماده، واحد و اتصال آن به کارت حسابداری از همین صفحه ویرایش می‌شود.</span>
+  </div>
+  <div class="food-grid" id="food-grid"></div>
+  <p class="note-line">قواعد ثابت سامانه: «آرد نان» در کل سیستم یک قلم واحد است (صبحانه ۱۴۰ / شام ۱۴۰ / ناهار ۶۰ / ماکارونی ۱۰۰ گرم — قابل اصلاح)، برنج ناهارهای معمولی ۱۷۰ گرم و ناهار جمعه (عدسی) ۱۴۰ گرم، مقدار پیش‌فرض سس ۲۰ گرم و دلستر با واحد «۱ واحد» بدون تبدیل به کیلوگرم.</p>
+</div>
+<script type="module" src="../js/documents/foods-list.js"></script>
+<script type="module" src="../js/components/sidebar.js"></script></body></html>

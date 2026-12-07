@@ -57,6 +57,7 @@ export function todayJalali() {
 const FA = (s) => String(s).replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 const JALALI_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
 const WEEK_HEAD = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
+const WEEK_NAMES = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
 let openPanel = null;
 function closePanels(except) {
   document.querySelectorAll(".jdate-panel").forEach((p) => { if (p !== except) p.remove(); });
@@ -98,6 +99,12 @@ export function attachDatePicker(input) {
         day.type = "button";
         day.className = "jdate-day";
         day.textContent = FA(d);
+        const weekday = WEEK_NAMES[(firstDow + d - 1) % 7];
+        day.title = weekday + "، " + FA(d) + " " + JALALI_MONTHS[view.jm - 1] + " " + FA(view.jy);
+        day.setAttribute("aria-label", day.title);
+        const today = todayJalali();
+        const isFuture = view.jy > today.jy || (view.jy === today.jy && (view.jm > today.jm || (view.jm === today.jm && d > today.jd)));
+        if (isFuture) { day.disabled = true; day.title += " — تاریخ آینده مجاز نیست"; }
         if (cur.jy === view.jy && cur.jm === view.jm && cur.jd === d) day.classList.add("selected");
         day.addEventListener("click", () => {
           input.value = FA(`${view.jy}/${String(view.jm).padStart(2, "0")}/${String(d).padStart(2, "0")}`);
